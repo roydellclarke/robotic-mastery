@@ -1,0 +1,90 @@
+Node Communication
+Paradigms
+
+Node Communication
+Paradigms
+
+Topics
+Continuous Stream:
+Sensor feeds & telemetry
+
+Services
+
+Request / Response:
+Quick synchronous calls
+
+Actions
+Goal / Feedback /
+
+Result: Long-running
+navigation tasks
+
+ROS 2 Core Foundations
+& Communication
+
+Automated
+Execution Control
+
+Workspace
+Build Workflow
+
+YAML Files
+Manage
+parameters
+
+= C++
+Packages
+F Python
+Packages
+
+Launch Multi-node
+Systems
+Start automatically
+
+Colcon Tool
+Build dedicated
+workspaces
+
+Interaction Patiern Primary Use Case
+Topic Continuous Stream Sensor feeds & telemetry
+Jji(5 Request / Response Quick synchronous coils
+
+| Actions | Goal / Feedback / Result Long-running navigation tasks
+
+ROS 2 Mastery: From Fundamentals to Autonomous Navigation
+
+Advanced Simulation &
+Autonomous Navigation
+
+Modular
+Kinematic Modeling
+
+Gazebo Physics
+Control
+
+Inertial Link
+
+Collision
+> Properties
+
+</> | Xacro Macros
+=== | Define cleanly
+
+Control
+Connect
+Actuators
+
+PlotJuggler
+Analyze
+Real-time Data
+
+SLAM & Nav2
+Execution
+
+2D Laser
+Occupancy Maps
+
+Execute Dynamic
+Trajectory Planning
+
+AN Gemini Notebook

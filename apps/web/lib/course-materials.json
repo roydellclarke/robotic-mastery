@@ -1,0 +1,2067 @@
+{
+  "1": {
+    "why": "A robot needs a direction as well as a distance to reach an object. “Move 5 metres” leaves infinitely many possible destinations.",
+    "explanation": [
+      "A scalar has one numerical value and, for physical quantities, a unit. Mass is a scalar. A vector represents magnitude and direction; displacement and force are examples. A vector is a geometric object, while its components are measurements made along the axes of a chosen frame.",
+      "Write the frame name with the components. In a right-handed frame, +X crossed with +Y points along +Z. The arrow from the origin to (3,4,0) has length 5 m, but neither its X component nor its Y component equals that length. Rotating the measuring axes can change the components without changing the physical arrow."
+    ],
+    "equation": "\\|v\\|=\\sqrt{v_x^2+v_y^2+v_z^2}",
+    "symbols": "v is a displacement vector; each component and its norm are in metres.",
+    "derivation": [
+      "Resolve the arrow into perpendicular X, Y and Z components.",
+      "Apply Pythagoras to X and Y, then to that result and Z.",
+      "Take the positive square root because a length cannot be negative."
+    ],
+    "example": {
+      "problem": "Find the length and unit direction of v=(3,4,0) m.",
+      "steps": [
+        "Compute 3²+4²+0²=25 m².",
+        "Take √25=5 m.",
+        "Divide each component by 5 m to obtain (0.6,0.8,0)."
+      ],
+      "result": "Length 5 m; unit direction (0.6,0.8,0)."
+    },
+    "misconception": "A vector component depends on the frame; its Euclidean norm is unchanged by a proper rotation.",
+    "practice": {
+      "prompt": "A displacement is (2,−3,6) m. What is its magnitude?",
+      "answer": 7,
+      "unit": "m",
+      "tolerance": 0.001,
+      "solution": [
+        "Square each component: 4+9+36=49.",
+        "The magnitude is √49=7 m."
+      ]
+    },
+    "python": "import numpy as np\nv = np.array([2., -3., 6.])\nlength = np.linalg.norm(v)\nprint(length, v / length)",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "2": {
+    "why": "Joint encoders may report degrees, but trigonometric functions and differentiation in robotics use radians.",
+    "explanation": [
+      "An angle in radians measures how many radii fit along an arc. If an arc length s lies on a circle of radius r, the angle is s/r. Doubling both radius and arc length leaves the angle unchanged. One full circumference is 2πr, so one full turn is 2π radians.",
+      "On a unit circle, the point at angle θ has coordinates (cos θ,sin θ). For a circle of radius r, multiply both components by r. A negative angle turns clockwise when viewed from +Z toward the origin. Always convert degree-based controls at the input boundary; keep internal values in radians."
+    ],
+    "equation": "\\theta=\\frac{s}{r},\\qquad \\theta_{rad}=\\theta_{deg}\\frac{\\pi}{180}",
+    "symbols": "s and r use the same length unit; θ is a dimensionless ratio conventionally labelled rad.",
+    "derivation": [
+      "Start with a full turn: 360°=2π rad.",
+      "Divide by 360 to get 1°=π/180 rad.",
+      "Multiply a degree value by that conversion factor before using sin or cos."
+    ],
+    "example": {
+      "problem": "A 0.5 m link rotates 60°. Find its tip position in the XY plane.",
+      "steps": [
+        "Convert 60° to π/3 rad.",
+        "Compute x=0.5 cos(π/3)=0.25 m.",
+        "Compute y=0.5 sin(π/3)=√3/4≈0.433013 m."
+      ],
+      "result": "The tip is approximately (0.250,0.433) m."
+    },
+    "misconception": "Passing 60 directly to a Python cosine evaluates 60 radians, not 60 degrees.",
+    "practice": {
+      "prompt": "A wheel of radius 0.4 m turns through 90°. How far does a point on its rim travel along the arc? Round to 3 decimals.",
+      "answer": 0.6283185307,
+      "unit": "m",
+      "tolerance": 0.001,
+      "solution": [
+        "90°=π/2 rad.",
+        "Arc length s=rθ=0.4×π/2=0.628319 m."
+      ]
+    },
+    "python": "import numpy as np\ntheta = np.deg2rad(90)\nprint(0.4 * theta)",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "3": {
+    "why": "A force can push along an axis or twist about it. Dot and cross products separate these effects.",
+    "explanation": [
+      "The dot product measures alignment. For a unit direction u, v·u is the signed component of v along u. A negative value means that component points opposite u. Perpendicular vectors have zero dot product even when neither vector is zero.",
+      "The cross product produces a vector perpendicular to both inputs. Its magnitude is the area of the parallelogram they span. Its direction follows the right-hand rule, so swapping inputs reverses its sign. Torque is r×F: the lever arm r must point from the rotation origin to the force application point, with both vectors expressed in the same frame."
+    ],
+    "equation": "a\\cdot b=\\|a\\|\\|b\\|\\cos\\phi,\\qquad \\tau=r\\times F",
+    "symbols": "φ is the included angle; r is in m, F in N, and τ in N·m.",
+    "derivation": [
+      "Resolve b into a component parallel to a and one perpendicular to it.",
+      "Only the parallel component contributes to a·b.",
+      "For torque, the perpendicular force component times lever-arm length gives |r×F|."
+    ],
+    "example": {
+      "problem": "A force F=(0,10,0) N acts at r=(0.2,0,0) m.",
+      "steps": [
+        "The included angle is 90°.",
+        "The torque magnitude is 0.2×10=2 N·m.",
+        "X crossed with Y gives +Z."
+      ],
+      "result": "τ=(0,0,2) N·m."
+    },
+    "misconception": "r×F and F×r have opposite signs. A force parallel to its lever arm produces zero torque about that origin.",
+    "practice": {
+      "prompt": "Compute the dot product of a=(1,2,3) and b=(4,−1,2).",
+      "answer": 8,
+      "unit": "",
+      "tolerance": 0.001,
+      "solution": [
+        "Multiply matching components: 4, −2 and 6.",
+        "Add: 4−2+6=8."
+      ]
+    },
+    "python": "import numpy as np\na, b = np.array([1,2,3]), np.array([4,-1,2])\nprint(a @ b)\nprint(np.cross([.2,0,0], [0,10,0]))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "4": {
+    "why": "A matrix is a rule for transforming every vector in a space. Its columns show what happens to the basis directions.",
+    "explanation": [
+      "For column vectors, multiplying A by v forms a weighted sum of the columns of A. The weights are the components of v. If v=(2,3), the output is twice the first column plus three times the second. This interpretation turns matrix multiplication into a geometric construction.",
+      "Rotations are a special subset of linear transformations: they preserve distances and angles and preserve handedness. Scaling and shear are also linear, but generally do not preserve those quantities. A pure linear map leaves the origin fixed; translating a point requires an added vector or homogeneous coordinates."
+    ],
+    "equation": "Av=v_x A e_x+v_y A e_y,\\qquad R_z(\\theta)=\\begin{bmatrix}\\cos\\theta&-\\sin\\theta\\\\\\sin\\theta&\\cos\\theta\\end{bmatrix}",
+    "symbols": "A is a linear map; eₓ and eᵧ are unit basis vectors. θ is in radians.",
+    "derivation": [
+      "Apply A to (1,0): the result is its first column.",
+      "Apply A to (0,1): the result is its second column.",
+      "Express any vector as a sum of basis components and use linearity."
+    ],
+    "example": {
+      "problem": "Rotate v=(2,1) through +90° about +Z.",
+      "steps": [
+        "At π/2, cos θ=0 and sin θ=1.",
+        "Use R=[[0,−1],[1,0]].",
+        "Multiply: x′=−1 and y′=2."
+      ],
+      "result": "Rv=(−1,2); both input and output have length √5."
+    },
+    "misconception": "A 3×3 matrix is not automatically a rotation. Check RᵀR=I and det(R)=+1.",
+    "practice": {
+      "prompt": "Under the map A=diag(2,3), what is the Y component of A(4,2)?",
+      "answer": 6,
+      "unit": "",
+      "tolerance": 0.001,
+      "solution": [
+        "The second row is (0,3).",
+        "0×4+3×2=6."
+      ]
+    },
+    "python": "import numpy as np\nA = np.diag([2.,3.])\nprint(A @ np.array([4.,2.]))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "5": {
+    "why": "A robot chain applies several coordinate changes. Reversing the chain requires undoing them in reverse order.",
+    "explanation": [
+      "For column vectors, ABv applies B first, then A. Matrix multiplication records composition; its order matters because the second transformation acts on the result of the first. A rotated translation generally points in a different world direction from an unrotated translation.",
+      "An inverse map undoes a transformation. If A and B are invertible, undo A first and then B to reverse AB. For proper rotation matrices, the columns are orthonormal, so RᵀR=I and R⁻¹=Rᵀ. Arbitrary matrices need not have inverses: a projection that collapses a dimension loses information."
+    ],
+    "equation": "(AB)^{-1}=B^{-1}A^{-1},\\qquad R^{-1}=R^T",
+    "symbols": "I is the identity map; inverse formulas here require invertible square matrices.",
+    "derivation": [
+      "Multiply AB by B⁻¹A⁻¹ on the right.",
+      "Use BB⁻¹=I, leaving AA⁻¹=I.",
+      "Observe that A⁻¹B⁻¹ would not generally cancel adjacent factors."
+    ],
+    "example": {
+      "problem": "Let A scale X by 2 and B rotate by 90°. Compare AB(1,0) and BA(1,0).",
+      "steps": [
+        "B(1,0)=(0,1), then A gives (0,1).",
+        "A(1,0)=(2,0), then B gives (0,2).",
+        "The outputs differ even though the same two maps were used."
+      ],
+      "result": "ABv=(0,1); BAv=(0,2)."
+    },
+    "misconception": "The transpose equals the inverse for an orthogonal rotation, not for every matrix.",
+    "practice": {
+      "prompt": "A=diag(2,4). What is the Y component of A⁻¹(6,8)?",
+      "answer": 2,
+      "unit": "",
+      "tolerance": 0.001,
+      "solution": [
+        "A⁻¹=diag(1/2,1/4).",
+        "The Y component is 8/4=2."
+      ]
+    },
+    "python": "import numpy as np\nA = np.diag([2.,4.])\nprint(np.linalg.solve(A, [6.,8.]))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "6": {
+    "why": "Position tells you where a joint is. A derivative tells you how that position is changing right now.",
+    "explanation": [
+      "Average velocity over an interval is change in position divided by elapsed time. Instantaneous velocity is the limit as that interval shrinks. A derivative is therefore a local linear prediction: for a small time step Δt, position changes approximately by velocity times Δt.",
+      "A robot’s Cartesian position depends on several joint coordinates. A partial derivative changes one joint while holding the others fixed. The total time derivative adds each joint’s contribution, multiplied by that joint’s rate. This multivariable chain rule is the basis of the Jacobian. Central finite differences estimate a derivative from samples on both sides of the point."
+    ],
+    "equation": "\\dot x=\\sum_i\\frac{\\partial x}{\\partial q_i}\\dot q_i,\\qquad f\\prime(q)\\approx\\frac{f(q+h)-f(q-h)}{2h}",
+    "symbols": "x is in m; q is in rad for revolute joints; ∂x/∂q has units m/rad and ẋ has units m/s.",
+    "derivation": [
+      "Write x=f(q(t)).",
+      "A small change in q produces Δx≈(∂x/∂q)Δq.",
+      "Divide by Δt and take the limit to obtain the chain rule."
+    ],
+    "example": {
+      "problem": "For a 2 m link, x=2 cos q. At q=π/2 and q̇=0.5 rad/s, find ẋ.",
+      "steps": [
+        "Differentiate: ∂x/∂q=−2 sin q.",
+        "At π/2 the derivative is −2 m/rad.",
+        "Multiply by 0.5 rad/s."
+      ],
+      "result": "ẋ=−1 m/s."
+    },
+    "misconception": "A derivative is a local relationship. Multiplying it by a large joint change does not generally give an exact finite displacement.",
+    "practice": {
+      "prompt": "If q(t)=3t² rad, what is q̇ at t=2 s?",
+      "answer": 12,
+      "unit": "rad/s",
+      "tolerance": 0.001,
+      "solution": [
+        "Differentiate q: q̇=6t.",
+        "At t=2, q̇=12 rad/s."
+      ]
+    },
+    "python": "def q(t): return 3*t*t\nt, h = 2., 1e-5\nprint((q(t+h)-q(t-h))/(2*h))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "7": {
+    "why": "A joint limits how two rigid bodies can move relative to one another. Those constraints determine what the robot can do.",
+    "explanation": [
+      "A rigid body is an ideal model in which distances between points on the body stay fixed. An unconstrained rigid body in 3D has six degrees of freedom: three translations and three rotations. A revolute joint permits one relative rotation; a prismatic joint permits one relative translation.",
+      "In an unconstrained open serial chain with independent one-DOF joints, one coordinate per joint describes configuration. Closed loops, coupled mechanisms and joint limits complicate this count. Joint-space freedom and task-space freedom are different: a straight planar two-joint arm still has two joint coordinates even though its instantaneous tool-velocity map loses rank."
+    ],
+    "equation": "q=(q_1,\\ldots,q_n),\\qquad \\dot x=J(q)\\dot q",
+    "symbols": "qᵢ is in radians for revolute joints and metres for prismatic joints. Task coordinates must be declared.",
+    "derivation": [
+      "Identify the rigid links and their connections.",
+      "Assign one coordinate to each independent one-DOF joint in an open chain.",
+      "Use constraints or the Jacobian to assess the motions available for a particular task."
+    ],
+    "example": {
+      "problem": "A planar open chain contains two independent revolute joints and one prismatic joint.",
+      "steps": [
+        "The first angle specifies joint 1.",
+        "The second angle specifies joint 2.",
+        "The slider displacement is a third independent coordinate."
+      ],
+      "result": "Configuration requires three numbers: two angles and one length."
+    },
+    "misconception": "Counting motors is not always equivalent to counting independent degrees of freedom; couplings can make motor coordinates dependent.",
+    "practice": {
+      "prompt": "How many coordinates describe an unconstrained rigid body in three-dimensional space?",
+      "answer": 6,
+      "unit": "",
+      "tolerance": 0.001,
+      "solution": [
+        "Three specify position.",
+        "Three independent local orientation coordinates complete the six-DOF description."
+      ]
+    },
+    "python": "q = {\"shoulder_rad\": .2, \"elbow_rad\": -.4, \"slide_m\": .1}\nprint(len(q))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "8": {
+    "why": "A gripper can reach the correct point while facing the wrong way. Manipulation therefore requires a pose, not just a position.",
+    "explanation": [
+      "Position specifies the location of an origin relative to a reference frame. Orientation specifies how a body’s axes are directed relative to that frame. Pose combines them. A tool frame attached to a gripper is a convenient way to describe both where its grasping point is and how the fingers are aligned.",
+      "Use an explicit mapping convention. Here T_WL maps local-frame coordinates into world coordinates: p_W=R_WL p_L+t_WL. The columns of R are the local unit axes expressed in world components; t is the location of the local origin in the world frame. Translation changes the origin, while rotation changes the axis directions."
+    ],
+    "equation": "p_W=R_{WL}p_L+t_{WL}",
+    "symbols": "p and t are position vectors in metres; R is a dimensionless proper rotation.",
+    "derivation": [
+      "Express a local point as a weighted sum of local basis axes.",
+      "Rewrite those local axes in world components using the columns of R.",
+      "Add the world location of the local origin."
+    ],
+    "example": {
+      "problem": "A local frame is aligned with the world and its origin is (1,2,0) m. Locate local point (0.5,0,0) m.",
+      "steps": [
+        "Aligned axes give R=I.",
+        "R p_L=(0.5,0,0).",
+        "Add t=(1,2,0)."
+      ],
+      "result": "p_W=(1.5,2,0) m."
+    },
+    "misconception": "A pose needs a named reference frame. “The tool is at (1,2,0)” is incomplete unless the measuring frame is known.",
+    "practice": {
+      "prompt": "With R=I, t=(2,−1,0) m and p_L=(0,3,0) m, find the world Y coordinate.",
+      "answer": 2,
+      "unit": "m",
+      "tolerance": 0.001,
+      "solution": [
+        "Identity rotation leaves the local vector unchanged.",
+        "World Y is 3+(−1)=2 m."
+      ]
+    },
+    "python": "import numpy as np\nR = np.eye(3)\nprint(R @ [0,3,0] + np.array([2,-1,0]))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "9": {
+    "why": "An object mounted on a moving robot has a simple description in the robot frame and a changing description in the room frame.",
+    "explanation": [
+      "A coordinate frame consists of an origin and ordered basis axes. A local frame moves with its attached link; a world frame is the reference used for the scene. The same physical point can have many coordinate descriptions, just as a location can be measured relative to either your desk or the classroom door.",
+      "Converting coordinates does not move the physical point. In contrast, changing a frame pose while holding a local point fixed moves the body-attached point in world space. The frame lab performs the second operation: you change the local frame’s pose, and its attached cube follows. Read the matrix columns to see the new local axis directions."
+    ],
+    "equation": "p_W=R_{WL}p_L+t_{WL},\\qquad p_L=R_{WL}^T(p_W-t_{WL})",
+    "symbols": "W names the world and L names the local frame. All translation and point components use metres.",
+    "derivation": [
+      "Subtract the local origin’s world position to form a displacement from that origin.",
+      "Project that displacement onto the local axes using Rᵀ.",
+      "For the reverse map, rotate local components with R and then translate."
+    ],
+    "example": {
+      "problem": "A local frame is rotated +90° about world Z and translated by (1,0,0) m. Map local point (1,0,0) m.",
+      "steps": [
+        "The local X direction becomes world +Y.",
+        "R p_L=(0,1,0) m.",
+        "Adding the translated origin gives (1,1,0) m."
+      ],
+      "result": "The point lies at (1,1,0) m in the world frame."
+    },
+    "misconception": "Changing coordinates and physically changing a frame’s pose are different operations, even though both use transformation matrices.",
+    "practice": {
+      "prompt": "For the same pose, what is the world Y coordinate of local point (2,0,0) m?",
+      "answer": 2,
+      "unit": "m",
+      "tolerance": 0.001,
+      "solution": [
+        "A +90° Z rotation maps local +X to world +Y.",
+        "The translation has zero Y component, so world Y is 2 m."
+      ]
+    },
+    "python": "import numpy as np\nR = np.array([[0,-1,0],[1,0,0],[0,0,1]])\nprint(R @ [2,0,0] + np.array([1,0,0]))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "10": {
+    "why": "A valid orientation must keep a rigid body rigid. Rotation matrices encode that restriction directly.",
+    "explanation": [
+      "Each column of R is a rotated basis vector. Because the basis must retain unit lengths and right angles, the dot product of a column with itself is one and with another column is zero. These nine conditions can be written compactly as RᵀR=I. They constrain the nine matrix entries so they are not nine independent rotational degrees of freedom.",
+      "Orthogonality alone also permits reflections. Requiring det(R)=+1 preserves the right-handed orientation of the basis. A rotation inverse is its transpose. When numerical integration slowly violates these constraints, treating the resulting matrix as an exact rotation can distort geometry and corrupt pose calculations."
+    ],
+    "equation": "R^TR=I,\\quad \\det R=1,\\quad R_z(\\theta)=\\begin{bmatrix}c&-s&0\\\\s&c&0\\\\0&0&1\\end{bmatrix}",
+    "symbols": "c=cos θ and s=sin θ; θ is in radians. Rotation entries have no physical units.",
+    "derivation": [
+      "A Z rotation leaves the Z unit axis unchanged.",
+      "The rotated X axis is (cos θ,sin θ,0).",
+      "The rotated Y axis must be (−sin θ,cos θ,0) to preserve orthogonality and handedness."
+    ],
+    "example": {
+      "problem": "Check Rz(π/2).",
+      "steps": [
+        "Its columns are (0,1,0), (−1,0,0) and (0,0,1).",
+        "Each column has unit norm and different columns have zero dot product.",
+        "The determinant is +1."
+      ],
+      "result": "Rz(π/2) is a proper rotation."
+    },
+    "misconception": "A negative determinant indicates a reflection; it is not a different way of expressing an ordinary rigid-body rotation.",
+    "practice": {
+      "prompt": "A candidate matrix diag(1,1,−1) has what determinant?",
+      "answer": -1,
+      "unit": "",
+      "tolerance": 0.001,
+      "solution": [
+        "The determinant of a diagonal matrix is the product of its diagonal entries.",
+        "1×1×(−1)=−1, so this is a reflection."
+      ]
+    },
+    "python": "import numpy as np\nR = np.diag([1.,1.,-1.])\nprint(R.T @ R, np.linalg.det(R))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "11": {
+    "why": "Turning a book about one axis and then another demonstrates why orientation commands must declare their order.",
+    "explanation": [
+      "Rotations about different axes generally do not commute. For column vectors, Rz(ψ)Ry(β)Rx(α) applies the X rotation first, then Y, then Z. This lesson uses fixed-axis roll α, pitch β and yaw ψ. Other conventions use moving axes or different axis sequences, so an unlabeled triple of angles is ambiguous.",
+      "The frame laboratory uses this same RzRyRx convention at its rendering boundary. Near pitch ±90°, the Euler coordinate description becomes singular: different combinations of roll and yaw can describe the same orientation. The rotation matrix itself remains valid; the problem is the three-angle chart."
+    ],
+    "equation": "R=R_z(\\psi)R_y(\\beta)R_x(\\alpha)",
+    "symbols": "α, β and ψ are fixed-axis rotations in radians; multiplication acts right to left on column vectors.",
+    "derivation": [
+      "Rotate a basis vector with the rightmost factor.",
+      "Apply the next factor to the already-rotated vector.",
+      "Repeat in the reversed order and compare the final vectors."
+    ],
+    "example": {
+      "problem": "Start with eX=(1,0,0). Compare Rz(90°)Rx(90°)eX and Rx(90°)Rz(90°)eX.",
+      "steps": [
+        "Rx first leaves eX unchanged, then Rz sends it to eY.",
+        "Rz first sends eX to eY, then Rx sends eY to eZ.",
+        "The two final directions are different."
+      ],
+      "result": "The first order gives (0,1,0); the second gives (0,0,1)."
+    },
+    "misconception": "“Roll, pitch, yaw” does not identify a unique convention without the axis order and fixed/moving-axis interpretation.",
+    "practice": {
+      "prompt": "For Rx(90°)Rz(90°)eX, what is the final Z component?",
+      "answer": 1,
+      "unit": "",
+      "tolerance": 0.001,
+      "solution": [
+        "Rz sends eX to eY.",
+        "Rx sends eY to eZ, whose Z component is 1."
+      ]
+    },
+    "python": "from scipy.spatial.transform import Rotation\n# Uppercase denotes intrinsic and lowercase extrinsic in SciPy.\nprint(Rotation.from_euler(\"xyz\", [90,0,90], degrees=True).apply([1,0,0]))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "12": {
+    "why": "Some rotations are easiest to describe as one turn about one direction, rather than three sequential angle settings.",
+    "explanation": [
+      "Axis-angle describes a rotation by a unit vector k and an angle θ. Imagine holding a shaft along k and rotating the object about that shaft. Points on the axis do not move. Components perpendicular to the axis rotate in their plane. The axis must have unit length; otherwise the formula includes unintended scaling terms.",
+      "Rodrigues’ formula combines the unchanged parallel component with the rotated perpendicular component. The skew matrix [k]× is the linear map that takes v to k×v. Axis-angle is compact but not globally unique: reversing both the axis and angle gives the same rotation, and the axis is undetermined for zero rotation."
+    ],
+    "equation": "R=I+\\sin\\theta[k]_\\times+(1-\\cos\\theta)[k]_\\times^2",
+    "symbols": "k is a unit axis, θ is in radians, and [k]×v=k×v.",
+    "derivation": [
+      "Split a vector into its projection onto k and a perpendicular remainder.",
+      "Keep the parallel part fixed and rotate the perpendicular part using cosine and sine.",
+      "Collect the terms into I, [k]× and [k]×²."
+    ],
+    "example": {
+      "problem": "Choose k=(0,0,1), θ=π/2 and v=(1,0,0).",
+      "steps": [
+        "The parallel component is zero.",
+        "k×v=(0,1,0).",
+        "At π/2 the perpendicular cosine term vanishes and the sine term remains."
+      ],
+      "result": "Rv=(0,1,0)."
+    },
+    "misconception": "The axis-angle vector θk has magnitude θ. It is not the same object as the unit axis k.",
+    "practice": {
+      "prompt": "A rotation about unit axis (0,0,1) acts on point (0,0,3). What is the point’s Z coordinate after any angle?",
+      "answer": 3,
+      "unit": "",
+      "tolerance": 0.001,
+      "solution": [
+        "The point lies on the rotation axis.",
+        "A rotation about that axis leaves it fixed."
+      ]
+    },
+    "python": "from scipy.spatial.transform import Rotation\nimport numpy as np\nr = Rotation.from_rotvec(np.pi/2 * np.array([0,0,1]))\nprint(r.apply([1,0,0]))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "13": {
+    "why": "An orientation representation can become ambiguous even though the physical object remains free to rotate.",
+    "explanation": [
+      "Gimbal lock in an Euler-angle description occurs when the mapping between Euler rates and angular velocity loses rank. For the ZYX convention, this happens at pitch ±90°. It is a representation singularity. A robot’s geometric Jacobian can separately lose rank because of its mechanism; changing the orientation representation cannot restore a missing physical velocity direction.",
+      "A unit quaternion represents rotation using four constrained numbers. In scalar-first ordering, q=(w,x,y,z)=(cos(θ/2),k sin(θ/2)). It has unit norm, and q and −q describe the same rotation. Libraries disagree on ordering: SciPy and Three use xyzw at their common interfaces. Explicitly reorder values when crossing those boundaries."
+    ],
+    "equation": "q=\\left(\\cos\\frac{\\theta}{2},\\;k\\sin\\frac{\\theta}{2}\\right),\\qquad \\|q\\|=1",
+    "symbols": "This displayed q uses wxyz ordering; k is a unit axis and θ is in radians.",
+    "derivation": [
+      "Use half the rotation angle in the scalar and vector parts.",
+      "Use the unit axis to set the direction of the quaternion vector part.",
+      "Check cos²(θ/2)+sin²(θ/2)=1."
+    ],
+    "example": {
+      "problem": "Represent a +180° rotation about Z.",
+      "steps": [
+        "The half-angle is 90°.",
+        "The scalar is cos(90°)=0.",
+        "The vector part is (0,0,1) sin(90°)=(0,0,1)."
+      ],
+      "result": "Scalar-first quaternion: (0,0,0,1); SciPy xyzw: (0,0,1,0)."
+    },
+    "misconception": "Unit quaternions avoid Euler chart gimbal lock. They do not prevent a straight robot arm from having a geometric singularity.",
+    "practice": {
+      "prompt": "For a +120° rotation about a unit axis, what is the scalar-first quaternion scalar w?",
+      "answer": 0.5,
+      "unit": "",
+      "tolerance": 0.001,
+      "solution": [
+        "The half-angle is 60°.",
+        "w=cos(60°)=0.5."
+      ]
+    },
+    "python": "from scipy.spatial.transform import Rotation\nprint(Rotation.from_euler(\"z\", 180, degrees=True).as_quat()) # xyzw",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "14": {
+    "why": "A long robot chain needs one consistent operation for combining orientation and displacement.",
+    "explanation": [
+      "Homogeneous coordinates append a fourth coordinate to a 3D point. A point uses final coordinate 1 so the matrix translation column contributes; a direction uses 0 so translation does not affect it. The bottom row (0,0,0,1) preserves this distinction under rigid transformations.",
+      "T_WA T_AB=T_WB expresses frame chaining: B coordinates first become A coordinates, then world coordinates. To invert T, rotate backward with Rᵀ and express the negative translation in that rotated frame. Simply negating t without changing its basis is generally wrong."
+    ],
+    "equation": "T=\\begin{bmatrix}R&t\\\\0&1\\end{bmatrix},\\qquad T^{-1}=\\begin{bmatrix}R^T&-R^Tt\\\\0&1\\end{bmatrix}",
+    "symbols": "T maps local points to parent-frame points; t uses metres and R is dimensionless.",
+    "derivation": [
+      "Start from p_W=R p_L+t.",
+      "Subtract t, then multiply by Rᵀ.",
+      "Identify the inverse rotation Rᵀ and inverse translation −Rᵀt."
+    ],
+    "example": {
+      "problem": "Let R=Rz(90°) and t=(1,0,0) m. Find the inverse translation.",
+      "steps": [
+        "Negate t to obtain (−1,0,0).",
+        "Rotate this vector by −90°.",
+        "The result is (0,1,0)."
+      ],
+      "result": "The inverse translation is (0,1,0) m, not (−1,0,0) m."
+    },
+    "misconception": "The fourth coordinate is not a physical spatial dimension. It distinguishes points from directions and enables affine composition.",
+    "practice": {
+      "prompt": "With R=I and t=(2,3,0) m, what is the inverse transform’s Y translation?",
+      "answer": -3,
+      "unit": "m",
+      "tolerance": 0.001,
+      "solution": [
+        "For identity rotation, −Rᵀt=−t.",
+        "The inverse Y translation is −3 m."
+      ]
+    },
+    "python": "import numpy as np\nT = np.eye(4); T[:3,3] = [2,3,0]\nprint(np.linalg.inv(T))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "15": {
+    "why": "Before deriving a robot model, identify which parts remain rigid and where motion is allowed.",
+    "explanation": [
+      "A serial manipulator alternates rigid links and joints from base to tool. A revolute joint turns about its axis and is parameterized by an angle. A prismatic joint slides along its axis and is parameterized by a distance. A fixed joint contributes a constant transform but no variable coordinate.",
+      "The geometry drawn around a joint is not its kinematic definition. Axis direction, axis location, reference pose and coordinate sign determine the mathematical motion. End-effector frames may include a fixed tool offset beyond the last joint. Ignoring that offset can produce correct flange kinematics and an incorrect grasping-point position."
+    ],
+    "equation": "T_{WT}(q)=T_{W1}(q_1)\\cdots T_{nF}(q_n)T_{FT}",
+    "symbols": "F names the flange and T the tool; revolute q has radians, prismatic q metres.",
+    "derivation": [
+      "Trace the chain from base to tool and label each independent joint.",
+      "Declare each joint axis and positive coordinate direction.",
+      "Append the fixed flange-to-tool transform after the variable chain."
+    ],
+    "example": {
+      "problem": "A slider moves 0.3 m along +Z and a tool extends another 0.2 m along the same axis.",
+      "steps": [
+        "The slider transform translates by 0.3 m.",
+        "The fixed tool transform translates by 0.2 m.",
+        "Because the axes are aligned, the offsets add."
+      ],
+      "result": "Tool Z position is 0.5 m."
+    },
+    "misconception": "A drawn mesh pivot is not automatically the physical joint axis. The model must place that axis explicitly.",
+    "practice": {
+      "prompt": "A prismatic joint advances 0.4 m and the aligned fixed tool offset is 0.15 m. Find the total Z displacement.",
+      "answer": 0.55,
+      "unit": "m",
+      "tolerance": 0.001,
+      "solution": [
+        "The variable and fixed translations share the same axis.",
+        "0.4+0.15=0.55 m."
+      ]
+    },
+    "python": "import numpy as np\nT_joint = np.eye(4); T_joint[2,3] = .4\nT_tool = np.eye(4); T_tool[2,3] = .15\nprint((T_joint @ T_tool)[2,3])",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "16": {
+    "why": "A point that looks nearby may be unreachable, and a reachable point may require an unsuitable orientation.",
+    "explanation": [
+      "Configuration space is the set of allowed joint coordinates q. Workspace is the image of those configurations under forward kinematics. Mapping between these spaces is generally many-to-one: different joint configurations can put the tool at the same point, possibly with different orientations.",
+      "For an ideal planar 2R arm with unrestricted revolute joints and positive link lengths, reachable distance from the base lies between |l₁−l₂| and l₁+l₂. The outer boundary is a straight arm; the inner boundary is a fully folded arm. Joint limits, obstacles and tool offsets can reduce that ideal annulus. A dexterous workspace additionally requires the specified orientation capability at a position."
+    ],
+    "equation": "|l_1-l_2|\\leq\\sqrt{x^2+y^2}\\leq l_1+l_2",
+    "symbols": "l₁ and l₂ and radial distance are in metres; the annulus formula ignores collisions and joint limits.",
+    "derivation": [
+      "Use the triangle inequality for the maximum link-vector sum.",
+      "Reverse one link to obtain the minimum attainable radial distance.",
+      "Rotate the unrestricted base joint to sweep every direction at each allowed radius."
+    ],
+    "example": {
+      "problem": "For links 1.5 m and 1.0 m, classify target (0.2,0) m.",
+      "steps": [
+        "The inner radius is |1.5−1.0|=0.5 m.",
+        "The target radius is 0.2 m.",
+        "It lies inside the unreachable hole."
+      ],
+      "result": "The target is unreachable despite being near the base."
+    },
+    "misconception": "A sampled scatter plot is an estimate of workspace, not a proof that every unsampled point is unreachable.",
+    "practice": {
+      "prompt": "For links 2 m and 0.75 m, what is the minimum reachable radius?",
+      "answer": 1.25,
+      "unit": "m",
+      "tolerance": 0.001,
+      "solution": [
+        "Fold the links in opposite directions.",
+        "The remaining radial distance is |2−0.75|=1.25 m."
+      ]
+    },
+    "python": "l1, l2 = 2., .75\nprint(abs(l1-l2), l1+l2)",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "17": {
+    "why": "DH parameters turn a serial link’s geometry into a repeatable transform, provided its convention is explicit.",
+    "explanation": [
+      "For this standard DH convention, the transform from frame i to frame i−1 is Rz(θᵢ)Tz(dᵢ)Tx(aᵢ)Rx(αᵢ). The joint motion is associated with the previous frame’s Z axis. The link length a connects adjacent axes along a chosen common normal, while α describes their twist.",
+      "For a revolute joint, θ varies and d is constant; for a prismatic joint, d varies and θ is constant. Fixed offsets may be present in either coordinate. Frame assignment choices can produce different-looking tables for equivalent mechanisms, so compare the resulting transforms and geometry rather than column names alone."
+    ],
+    "equation": "{}^{i-1}T_i=R_z(\\theta_i)T_z(d_i)T_x(a_i)R_x(\\alpha_i)",
+    "symbols": "a and d are metres; α and θ are radians. This is standard DH with the displayed order and indexing.",
+    "derivation": [
+      "Rotate about the parent Z axis by θ.",
+      "Translate along that Z axis by d, then along the new X direction by a.",
+      "Twist about X by α and multiply adjacent-link transforms in chain order."
+    ],
+    "example": {
+      "problem": "Use θ=90°, d=0, a=2 m, α=0 for one standard DH link.",
+      "steps": [
+        "The X translation is rotated by the preceding Z rotation.",
+        "Its parent-frame direction becomes +Y.",
+        "The endpoint translation is (0,2,0) m."
+      ],
+      "result": "Translation is (0,2,0) m with a 90° Z orientation."
+    },
+    "misconception": "Do not copy a modified DH table into this multiplication order without converting its frame assignments.",
+    "practice": {
+      "prompt": "With θ=0, d=0.4 m, a=1.2 m and α=0, what is the parent-frame Z translation?",
+      "answer": 0.4,
+      "unit": "m",
+      "tolerance": 0.001,
+      "solution": [
+        "A zero twist and zero Z rotation do not mix translation axes.",
+        "The Z offset is d=0.4 m."
+      ]
+    },
+    "python": "import numpy as np\n# For alpha=d=0, a standard DH link is Rz(theta) followed by Tx(a).\ntheta, a = np.pi/2, 2.\nprint([a*np.cos(theta), a*np.sin(theta), 0.])",
+    "references": [
+      {
+        "label": "Robotics Toolbox — DH models",
+        "url": "https://petercorke.github.io/robotics-toolbox-python/arm_dh.html"
+      }
+    ]
+  },
+  "18": {
+    "why": "Two models can both use a, α, d and θ while placing their frames differently. Modified DH changes the transform order.",
+    "explanation": [
+      "Craig modified DH uses Rx(αᵢ₋₁)Tx(aᵢ₋₁)Rz(θᵢ)Tz(dᵢ). Its X translation and twist are associated with the preceding link index. This differs from the standard DH ordering in lesson 17. Both are valid modeling conventions when their geometry, indices and multiplication order agree.",
+      "A useful diagnostic is to set all but one parameter to zero and inspect the resulting motion. With α=d=0, modified DH translates along parent X before rotating about Z. Standard DH rotates before its X translation. They therefore generally produce different origins if given the same four numerical entries without converting frames."
+    ],
+    "equation": "{}^{i-1}T_i=R_x(\\alpha_{i-1})T_x(a_{i-1})R_z(\\theta_i)T_z(d_i)",
+    "symbols": "aᵢ₋₁,dᵢ are metres; αᵢ₋₁,θᵢ are radians. Craig modified convention is used here.",
+    "derivation": [
+      "Apply the fixed preceding-link X rotation and translation.",
+      "Apply the joint rotation about the resulting Z axis.",
+      "Apply the joint-axis displacement and then continue the chain with consistently assigned frames."
+    ],
+    "example": {
+      "problem": "Set α=d=0, a=2 m and θ=90°.",
+      "steps": [
+        "Tx(a) places the new origin at (2,0,0) in the parent frame.",
+        "The following Rz changes orientation but does not move that origin.",
+        "Compare with standard DH, whose same numeric row gave (0,2,0)."
+      ],
+      "result": "Modified-row origin: (2,0,0) m. The rows do not describe the same frame placement."
+    },
+    "misconception": "ROS URDF does not impose a standard or modified DH convention. A model exporter must translate the chosen geometry correctly.",
+    "practice": {
+      "prompt": "For this modified row with a=2 m, α=d=0 and θ=90°, what is the X translation?",
+      "answer": 2,
+      "unit": "m",
+      "tolerance": 0.001,
+      "solution": [
+        "Translation along parent X occurs before the joint rotation in the product.",
+        "The origin’s X translation remains a=2 m."
+      ]
+    },
+    "python": "import numpy as np\nTx=np.eye(4); Tx[0,3]=2\nRz=np.array([[0,-1,0,0],[1,0,0,0],[0,0,1,0],[0,0,0,1]])\nprint((Tx @ Rz)[:3,3])",
+    "references": [
+      {
+        "label": "Robotics Toolbox — DH models",
+        "url": "https://petercorke.github.io/robotics-toolbox-python/arm_dh.html"
+      }
+    ]
+  },
+  "19": {
+    "why": "Forward kinematics predicts a robot hand’s position from joint settings. The two-link arm makes each contribution visible.",
+    "explanation": [
+      "The first link has world angle q₁. Its endpoint is (l₁ cos q₁,l₁ sin q₁). Joint 2 is attached to that moving link, so its relative angle q₂ must be added to q₁ to obtain the second link’s world angle. The final hand position is the vector sum of both link displacements.",
+      "The ideal planar model has both revolute axes along +Z and both links in XY. Its tool orientation is q₁+q₂. The lab uses exactly this state for its mesh hierarchy, equations and matrix. It does not simulate flexibility, collisions or motor torques. Rotate one joint at a time to distinguish the inherited motion of the second link from its own relative rotation."
+    ],
+    "equation": "\\begin{aligned}x&=l_1\\cos q_1+l_2\\cos(q_1+q_2)\\\\y&=l_1\\sin q_1+l_2\\sin(q_1+q_2)\\end{aligned}",
+    "symbols": "q₁,q₂ are radians and l₁,l₂,x,y are metres. Positive angles rotate counterclockwise viewed from +Z.",
+    "derivation": [
+      "Project link 1 onto the world X and Y axes.",
+      "Add q₁ and q₂ before projecting link 2 because its joint frame rotates with link 1.",
+      "Add the two displacement vectors; sum the joint angles for tool orientation."
+    ],
+    "example": {
+      "problem": "Use l₁=1.5 m, l₂=1 m, q₁=0° and q₂=90°.",
+      "steps": [
+        "Link 1 contributes (1.5,0) m.",
+        "The second link’s world angle is 90°, giving (0,1) m.",
+        "Add both vectors and add the angles."
+      ],
+      "result": "Tool position is (1.5,1,0) m with orientation 90° about +Z."
+    },
+    "misconception": "Using q₂ alone as the second link’s world angle discards the rotation inherited from joint 1.",
+    "practice": {
+      "prompt": "With l₁=2 m, l₂=1 m, q₁=90° and q₂=−90°, find the tool X coordinate.",
+      "answer": 1,
+      "unit": "m",
+      "tolerance": 0.001,
+      "solution": [
+        "Link 1 points along +Y and contributes zero X.",
+        "The second world angle is 0°, so it contributes +1 m along X."
+      ]
+    },
+    "python": "import numpy as np\nq1,q2=np.deg2rad([90.,-90.])\nl1,l2=2.,1.\nprint(l1*np.cos(q1)+l2*np.cos(q1+q2), l1*np.sin(q1)+l2*np.sin(q1+q2))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "20": {
+    "why": "A six-axis arm can be modeled without assigning a DH frame to every link by describing how each joint twists space.",
+    "explanation": [
+      "Product-of-exponentials kinematics uses a home pose M and one screw axis Sᵢ per joint. In the space convention, every screw axis is expressed in the fixed base frame at the home configuration. A revolute screw contains angular direction ω and linear part v=−ω×r, where r is any point on the axis. A prismatic screw has ω=0 and a unit translation direction v.",
+      "Exponentiating the screw matrix times joint displacement gives that joint’s rigid motion. Multiply these motions in joint order and then apply M. Body-frame and space-frame formulations use different screw axes and multiplication placement; mixing them can produce a plausible-looking but incorrect pose. Six joints do not automatically guarantee six independent task directions at every configuration."
+    ],
+    "equation": "T(q)=e^{[S_1]q_1}\\cdots e^{[S_n]q_n}M",
+    "symbols": "M is the home tool pose; [S] is a 4×4 twist matrix. Revolute q uses rad, prismatic q uses m.",
+    "derivation": [
+      "Define M with every joint coordinate zero.",
+      "For each joint, record its home axis in the space frame and build its screw matrix.",
+      "Exponentiate each motion, multiply in order and right-multiply the home pose."
+    ],
+    "example": {
+      "problem": "A single revolute joint rotates about world Z through the origin. The home tool origin is (1,0,0) m.",
+      "steps": [
+        "Its angular direction is (0,0,1) and v=0.",
+        "At q=π/2 its exponential is a 90° Z rotation.",
+        "Multiplying M moves the home tool offset to (0,1,0)."
+      ],
+      "result": "Tool position becomes (0,1,0) m."
+    },
+    "misconception": "Space screw axes are specified at the home pose. Do not repeatedly replace them with arbitrary current axes inside the same space-formula product.",
+    "practice": {
+      "prompt": "For a pure +Z prismatic screw and identity home pose, what is tool Z at q=0.35 m?",
+      "answer": 0.35,
+      "unit": "m",
+      "tolerance": 0.001,
+      "solution": [
+        "A prismatic exponential is a translation along its unit direction.",
+        "With identity home pose, tool Z equals q=0.35 m."
+      ]
+    },
+    "python": "import numpy as np\nfrom scipy.linalg import expm\nS=np.zeros((4,4)); S[2,3]=1.\nprint(expm(S*.35))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "21": {
+    "why": "Inverse kinematics asks which joint settings reach a target. Even a simple arm can have multiple answers or none.",
+    "explanation": [
+      "For a planar two-link position target, the triangle formed by the base, elbow and hand gives the cosine rule. With the relative elbow angle convention used here, c₂=(x²+y²−l₁²−l₂²)/(2l₁l₂). If |c₂|>1 beyond numerical tolerance, the target is unreachable. Otherwise q₂ can take positive or negative arccos branches.",
+      "Compute q₁ as the target direction atan2(y,x) minus the angle between link 1 and the base-to-tool vector. Use atan2 for this correction to preserve quadrant information. Always verify each candidate with forward kinematics and then apply joint and collision constraints. At singular configurations, distinct branches may merge; a folded equal-link arm at the origin has additional ambiguity."
+    ],
+    "equation": "q_2=\\pm\\arccos c_2,\\quad q_1=\\operatorname{atan2}(y,x)-\\operatorname{atan2}(l_2\\sin q_2,l_1+l_2\\cos q_2)",
+    "symbols": "This solves XY position for an ideal planar 2R arm with positive lengths and no joint limits.",
+    "derivation": [
+      "Use the cosine rule to solve for cos q₂.",
+      "Choose both signs of the elbow angle when they are distinct.",
+      "Subtract the triangle’s internal direction offset from the target polar angle to find q₁."
+    ],
+    "example": {
+      "problem": "For l₁=l₂=1 m, target (1,1) m.",
+      "steps": [
+        "c₂=(2−1−1)/2=0, so q₂=±90°.",
+        "For +90°, the correction is 45° and q₁=45°−45°=0°.",
+        "For −90°, q₁=45°−(−45°)=90°."
+      ],
+      "result": "Solutions are (q₁,q₂)=(0°,90°) and (90°,−90°). Both reconstruct (1,1) m."
+    },
+    "misconception": "An IK solver returning one answer has not proved uniqueness. A solver failing from one initial guess has not proved unreachability.",
+    "practice": {
+      "prompt": "For two 1 m links targeting (1,1) m, what is cos(q₂)?",
+      "answer": 0,
+      "unit": "",
+      "tolerance": 0.001,
+      "solution": [
+        "The target squared radius is 2.",
+        "(2−1−1)/(2×1×1)=0."
+      ]
+    },
+    "python": "from math import acos,atan2,sin,cos\nx,y,l1,l2=1.,1.,1.,1.\nq2=acos((x*x+y*y-l1*l1-l2*l2)/(2*l1*l2))\nq1=atan2(y,x)-atan2(l2*sin(q2),l1+l2*cos(q2))\nprint(q1,q2)",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "22": {
+    "why": "An algebraically correct IK solution can still be unusable because of joint limits, obstacles or abrupt branch changes.",
+    "explanation": [
+      "After solving IK, filter candidates through the actual allowed configuration set. Angle wrapping matters: angles separated by 2π have the same orientation, but a joint with finite travel cannot necessarily move between them. Collision constraints can eliminate solutions that satisfy every scalar joint bound.",
+      "When several solutions remain, choose using a declared criterion such as proximity to the previous configuration, joint-limit margin or manipulability. For continuous paths, solving each waypoint independently can jump between elbow branches and produce large joint changes. Track continuity and validate intermediate motion, not just endpoint coordinates."
+    ],
+    "equation": "q_{min}\\leq q\\leq q_{max},\\qquad q^*=\\arg\\min_{q\\in\\mathcal S_{valid}}\\|q-q_{previous}\\|_W",
+    "symbols": "S_valid contains verified, constraint-satisfying candidates; W weights compatible joint-coordinate differences.",
+    "derivation": [
+      "Generate all supported IK branches and reconstruct their target pose with FK.",
+      "Remove candidates violating joint bounds or collision constraints.",
+      "Compare remaining candidates against the previous configuration with an appropriate wrapped-angle metric."
+    ],
+    "example": {
+      "problem": "For target (1,1) with unit links, impose joint-2 range 0° to 150°.",
+      "steps": [
+        "The two candidates have q₂=+90° and −90°.",
+        "The negative branch violates the stated interval.",
+        "The (0°,90°) candidate remains, subject to other constraints."
+      ],
+      "result": "One of the two ideal geometric branches satisfies this joint-2 bound."
+    },
+    "misconception": "Reachable in unrestricted workspace does not mean reachable under a particular robot’s limits and environment.",
+    "practice": {
+      "prompt": "How many branches remain if candidate elbow angles are +90° and −90° and the allowed interval is [0°,150°]?",
+      "answer": 1,
+      "unit": "branch",
+      "tolerance": 0.001,
+      "solution": [
+        "+90° is inside the interval.",
+        "−90° is outside it, leaving one candidate."
+      ]
+    },
+    "python": "candidates=[(0.,90.),(90.,-90.)]\nvalid=[q for q in candidates if 0 <= q[1] <= 150]\nprint(valid)",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "23": {
+    "why": "A joint’s contribution to tool speed depends on both its own rate and the current geometry of the arm.",
+    "explanation": [
+      "Cartesian velocity is the instantaneous change of tool position in a named frame. Differentiating forward kinematics expresses it as a linear combination of joint rates. The coefficients depend on configuration, so a constant motor rate need not produce a constant tool speed or direction.",
+      "For a single planar revolute link, the tool moves tangent to a circle. Its velocity is perpendicular to the link and has magnitude l|q̇|. With multiple joints, sum their instantaneous contributions. Translational velocity and angular velocity are different physical quantities; a tool can rotate while its selected origin remains stationary."
+    ],
+    "equation": "\\begin{bmatrix}\\dot x\\\\\\dot y\\end{bmatrix}=\\begin{bmatrix}-l\\sin q\\\\l\\cos q\\end{bmatrix}\\dot q",
+    "symbols": "l is in m, q in rad, q̇ in rad/s; ẋ and ẏ are m/s.",
+    "derivation": [
+      "Differentiate x=l cos q with respect to time.",
+      "Differentiate y=l sin q with respect to time.",
+      "Factor out q̇ to identify the velocity-map column."
+    ],
+    "example": {
+      "problem": "A 2 m link is along +X and rotates at +0.3 rad/s.",
+      "steps": [
+        "q=0 implies sin q=0 and cos q=1.",
+        "ẋ=−2×0×0.3=0.",
+        "ẏ=2×1×0.3=0.6 m/s."
+      ],
+      "result": "The tool moves along +Y at 0.6 m/s."
+    },
+    "misconception": "The velocity map is local in time. A velocity vector tangent to the circle does not imply the whole finite path is a straight line.",
+    "practice": {
+      "prompt": "A 0.8 m link rotates at 0.5 rad/s. What is the tool speed?",
+      "answer": 0.4,
+      "unit": "m/s",
+      "tolerance": 0.001,
+      "solution": [
+        "Tangential speed magnitude is l|q̇|.",
+        "0.8×0.5=0.4 m/s."
+      ]
+    },
+    "python": "import numpy as np\nl,q,qdot=.8,.4,.5\nv=np.array([-l*np.sin(q),l*np.cos(q)])*qdot\nprint(np.linalg.norm(v))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "24": {
+    "why": "The geometric Jacobian explains how each physical joint moves the tool without first choosing Euler orientation coordinates.",
+    "explanation": [
+      "For a revolute joint, angular velocity points along the joint axis zᵢ. The tool’s linear velocity contribution is zᵢ×(p−oᵢ), where oᵢ lies on that axis and p is the tool origin. The lever arm converts joint angular speed into tangential linear speed. For a prismatic joint, the linear column is zᵢ and the angular column is zero.",
+      "This lesson stacks the task velocity as [v;ω], linear first. Some references stack [ω;v], so compare row order before reusing a formula. All axes, origins and the tool point must be expressed in the same reference frame, and the translational block must refer to the same tool point as the position calculation."
+    ],
+    "equation": "J_i=\\begin{bmatrix}z_i\\times(p-o_i)\\\\z_i\\end{bmatrix}\\quad\\text{(revolute)},\\qquad J_i=\\begin{bmatrix}z_i\\\\0\\end{bmatrix}\\quad\\text{(prismatic)}",
+    "symbols": "For revolute columns, the linear block is m/rad and angular block maps rad/s to rad/s.",
+    "derivation": [
+      "Find the current joint-axis direction and one point on its axis.",
+      "Compute the cross product with the axis-to-tool lever arm.",
+      "Stack the linear and angular contributions and repeat for each joint."
+    ],
+    "example": {
+      "problem": "A revolute axis is +Z at the origin and the tool is at (2,0,0) m.",
+      "steps": [
+        "z=(0,0,1) and p−o=(2,0,0).",
+        "z×(p−o)=(0,2,0).",
+        "Stack with the angular axis (0,0,1)."
+      ],
+      "result": "The column is (0,2,0,0,0,1)ᵀ in linear-first ordering."
+    },
+    "misconception": "Partial derivatives of Euler angles form an analytical orientation Jacobian, not directly the geometric angular-velocity block.",
+    "practice": {
+      "prompt": "For the same axis and tool point, what Y velocity results from q̇=0.25 rad/s?",
+      "answer": 0.5,
+      "unit": "m/s",
+      "tolerance": 0.001,
+      "solution": [
+        "The Y entry of the linear Jacobian column is 2.",
+        "2×0.25=0.5 m/s."
+      ]
+    },
+    "python": "import numpy as np\nz=np.array([0.,0.,1.]); p=np.array([2.,0.,0.])\nprint(np.r_[np.cross(z,p),z] * .25)",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "25": {
+    "why": "A controller using Euler-angle errors needs a map for Euler-angle rates, which are generally different from angular velocity.",
+    "explanation": [
+      "The geometric Jacobian returns physical linear and angular velocity. An analytical Jacobian returns rates of selected task coordinates, such as XYZ position and a particular Euler-angle triple. Let ω=E(η)η̇ for a declared orientation convention. Converting the angular block requires solving this relationship.",
+      "If E loses rank, Euler rates may become large or nonunique for an ordinary physical angular velocity. This is a representation singularity. It can occur even when the robot’s geometric Jacobian is full rank. Using a rotation-log or quaternion-based error avoids that particular Euler chart problem, but the chosen error and Jacobian still need compatible frame conventions."
+    ],
+    "equation": "\\omega=E(\\eta)\\dot\\eta,\\qquad J_a=\\begin{bmatrix}I&0\\\\0&E^{-1}\\end{bmatrix}J_g",
+    "symbols": "η denotes a declared Euler triple; this conversion assumes E is invertible at the current orientation.",
+    "derivation": [
+      "Choose the task orientation coordinates and derive their angular-velocity map E.",
+      "Use Jg to obtain angular velocity from joint rates.",
+      "Solve Eη̇=ω to obtain orientation-coordinate rates where the chart is nonsingular."
+    ],
+    "example": {
+      "problem": "At the zero orientation of a fixed-axis XYZ roll/pitch/yaw chart, E=I.",
+      "steps": [
+        "The three instantaneous rotation axes align with the world axes.",
+        "An angular velocity (0.1,0.2,0.3) rad/s maps directly to the same Euler rates.",
+        "Away from zero, this equality generally stops holding."
+      ],
+      "result": "At this particular orientation, roll rate is 0.1 rad/s."
+    },
+    "misconception": "Geometric and analytical Jacobians can agree at a special pose without being interchangeable everywhere.",
+    "practice": {
+      "prompt": "At a pose where E=I, what yaw rate corresponds to ω=(0.1,0.2,0.3) rad/s?",
+      "answer": 0.3,
+      "unit": "rad/s",
+      "tolerance": 0.001,
+      "solution": [
+        "Solve Iη̇=ω.",
+        "The third coordinate rate is 0.3 rad/s."
+      ]
+    },
+    "python": "import numpy as np\nE=np.eye(3)\nprint(np.linalg.solve(E,[.1,.2,.3]))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "26": {
+    "why": "A hand-derived Jacobian needs an independent check. Small perturbations of forward kinematics provide one.",
+    "explanation": [
+      "For position, perturb one joint coordinate by +h and −h while keeping every other coordinate fixed. The difference between the two tool positions, divided by 2h, approximates one Jacobian column. Central differences cancel the first-order truncation term and typically have error proportional to h² for smooth functions.",
+      "Too small an h subtracts nearly equal floating-point numbers and amplifies rounding error. Too large an h measures a broad secant instead of local behaviour. Test a range of h and configurations. For orientation, subtracting Euler triples across angle wraps is unreliable; use a compatible relative-rotation error and compare it to the appropriate angular Jacobian convention."
+    ],
+    "equation": "J_{:,i}\\approx\\frac{f(q+h e_i)-f(q-h e_i)}{2h}",
+    "symbols": "h uses the units of the perturbed joint. f returns position in metres for this check.",
+    "derivation": [
+      "Create the unit coordinate vector eᵢ.",
+      "Evaluate the same FK implementation at q+h eᵢ and q−h eᵢ.",
+      "Compare the resulting numerical column with the analytical column using absolute and relative tolerances."
+    ],
+    "example": {
+      "problem": "For f(q)=q² at q=2, use h=0.01.",
+      "steps": [
+        "f(2.01)=4.0401.",
+        "f(1.99)=3.9601.",
+        "The difference 0.08 divided by 0.02 is 4."
+      ],
+      "result": "The numerical derivative is 4, agreeing with f′(2)=2×2."
+    },
+    "misconception": "Finite differences test agreement with FK, not whether both FK and the Jacobian use the correct physical robot model.",
+    "practice": {
+      "prompt": "Using the same central-difference formula for f(q)=q² at q=3, what derivative should you obtain?",
+      "answer": 6,
+      "unit": "",
+      "tolerance": 0.001,
+      "solution": [
+        "The exact derivative is 2q.",
+        "Central differences are exact for this quadratic apart from rounding, giving 6."
+      ]
+    },
+    "python": "q,h=3.,1e-4\nf=lambda x:x*x\nprint((f(q+h)-f(q-h))/(2*h))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "27": {
+    "why": "Near a singularity, some desired tool velocities require very large joint rates or cannot be produced at all.",
+    "explanation": [
+      "The Jacobian maps a joint-rate space into task velocity space. A geometric singularity occurs when its rank drops below the rank normally achievable for that task. Singular value decomposition reveals directions of strong and weak motion: a small singular value indicates weak velocity capability in its corresponding task direction.",
+      "For a planar 2R position task, det(J)=l₁l₂ sin q₂. Fully straight or folded links give zero determinant and collapse the local velocity ellipse into a line. The robot still has joint motion; it loses an instantaneous independent task direction. Determinants apply only to square matrices. For nonsquare Jacobians, use rank or singular values and scale mixed linear/angular units deliberately."
+    ],
+    "equation": "J=U\\Sigma V^T,\\qquad \\det J=l_1l_2\\sin q_2\\quad\\text{(planar 2R)}",
+    "symbols": "Singular values depend on the task definition, units and coordinate scaling. q₂ is radians.",
+    "derivation": [
+      "Differentiate the two-link XY position to obtain the 2×2 J.",
+      "Expand its determinant and simplify to l₁l₂ sin q₂.",
+      "Inspect the zero cases and verify rank loss with SVD."
+    ],
+    "example": {
+      "problem": "Set l₁=l₂=1 m, q₁=0 and q₂=0.",
+      "steps": [
+        "J=[[0,0],[2,1]].",
+        "Its first row is zero, so no instantaneous X velocity is available.",
+        "Joint rates can still produce Y motion."
+      ],
+      "result": "Rank is 1; zero instantaneous radial speed does not mean all motion is impossible."
+    },
+    "misconception": "A quaternion representation cannot repair a geometric rank loss in the mechanism.",
+    "practice": {
+      "prompt": "For a planar arm with positive link lengths and q₂=0, what is det(J)?",
+      "answer": 0,
+      "unit": "m²/rad²",
+      "tolerance": 0.001,
+      "solution": [
+        "sin(0)=0.",
+        "Therefore l₁l₂ sin(q₂)=0."
+      ]
+    },
+    "python": "import numpy as np\nJ=np.array([[0.,0.],[2.,1.]])\nprint(np.linalg.svd(J,compute_uv=False), np.linalg.matrix_rank(J))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "28": {
+    "why": "Numerical IK repeatedly uses a local velocity-style model to reduce a finite pose error.",
+    "explanation": [
+      "Define a position residual e=x_target−f(q). Linearizing gives f(q+Δq)≈f(q)+J(q)Δq, so solving JΔq≈e suggests an update q_new=q+Δq. For a square nonsingular J, Newton’s method uses a linear solve. For nonsquare or rank-deficient cases, use an appropriate least-squares method.",
+      "Use step limits, joint-limit handling, iteration caps and explicit success tests. A small step is not enough to claim success: the residual can remain large near a singularity. For full pose IK, orientation error and Jacobian must use compatible coordinates and frames. This local method may depend strongly on its initial guess and does not by itself prove global reachability."
+    ],
+    "equation": "e=x_d-f(q),\\qquad J(q)\\Delta q\\approx e,\\qquad q_{new}=q+\\Delta q",
+    "symbols": "For the worked scalar example, q is dimensionless; robot-joint and task units depend on the chosen model.",
+    "derivation": [
+      "Choose a signed residual and keep its definition fixed.",
+      "Linearize the forward map at the current q.",
+      "Solve for a bounded correction, update q, recompute the residual and stop only under declared criteria."
+    ],
+    "example": {
+      "problem": "Solve f(q)=q²=4 from q=3.",
+      "steps": [
+        "The residual is e=4−9=−5.",
+        "The derivative is J=2q=6.",
+        "Δq=e/J=−5/6, giving q_new=13/6≈2.166667."
+      ],
+      "result": "One Newton iteration moves q from 3 to approximately 2.166667."
+    },
+    "misconception": "Newton root finding is not identical to gradient descent on squared error; their update directions and scaling differ.",
+    "practice": {
+      "prompt": "Solve f(q)=2q=10 from q=1. What is q after one Newton step?",
+      "answer": 5,
+      "unit": "",
+      "tolerance": 0.001,
+      "solution": [
+        "e=10−2=8 and J=2.",
+        "Δq=4, so q_new=1+4=5."
+      ]
+    },
+    "python": "q=1.\nerror=10.-2*q\nq += error/2.\nprint(q)",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "29": {
+    "why": "A raw inverse can amplify small task errors into huge joint motions near weak directions of the Jacobian.",
+    "explanation": [
+      "The Moore–Penrose pseudoinverse gives a minimum-norm least-squares solution under its mathematical assumptions. Near a small nonzero singular value σ, the inverse gain 1/σ becomes large. Damped least squares replaces that gain with σ/(σ²+λ²), limiting amplification while allowing some task error.",
+      "Damping is a tradeoff, not a guarantee of collision avoidance or convergence. Larger λ reduces step magnitude but can slow progress or leave a larger residual. A solver also needs joint constraints, step bounds and failure reporting. The numerical value of λ depends on Jacobian scaling, so do not reuse a damping constant blindly across mixed-unit task definitions."
+    ],
+    "equation": "\\Delta q=J^T(JJ^T+\\lambda^2I)^{-1}e",
+    "symbols": "λ>0 is damping; J and e must use compatible task units and scaling.",
+    "derivation": [
+      "Write the least-squares task error with an added λ²‖Δq‖² penalty.",
+      "Set the derivative with respect to Δq to zero.",
+      "Solve the resulting regularized linear system instead of explicitly constructing an inverse."
+    ],
+    "example": {
+      "problem": "A scalar task has J=0.1, residual e=1 and damping λ=0.1.",
+      "steps": [
+        "The numerator J e is 0.1.",
+        "The denominator J²+λ² is 0.01+0.01=0.02.",
+        "The damped correction is 0.1/0.02=5."
+      ],
+      "result": "DLS gives Δq=5; the undamped inverse would give 10. A separate step bound may still be needed."
+    },
+    "misconception": "Damping reduces amplification but does not turn an unreachable task into a reachable one.",
+    "practice": {
+      "prompt": "For scalar J=1, e=2 and λ=1, what is the DLS correction?",
+      "answer": 1,
+      "unit": "",
+      "tolerance": 0.001,
+      "solution": [
+        "J e=2.",
+        "J²+λ²=2, so Δq=1."
+      ]
+    },
+    "python": "import numpy as np\nJ=np.array([[1.]]); e=np.array([2.]); damping=1.\ndq=J.T @ np.linalg.solve(J@J.T+damping**2*np.eye(1),e)\nprint(dq)",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "30": {
+    "why": "Drawing where a robot should go does not specify how quickly it should get there.",
+    "explanation": [
+      "A path is a geometric curve, often parameterized by a dimensionless progress variable s between 0 and 1. A trajectory is that path combined with a timing law s(t). The same curve can be traversed quickly or slowly, with different velocity, acceleration and torque requirements.",
+      "The chain rule separates geometric derivatives from timing: q̇=q_s ṡ and q̈=q_ss ṡ²+q_s s̈. A straight joint-space path can still produce a curved tool path because forward kinematics is nonlinear. Plan geometry, time scaling and validation as separate but connected decisions."
+    ],
+    "equation": "q(t)=q(s(t)),\\quad \\dot q=q_s\\dot s,\\quad \\ddot q=q_{ss}\\dot s^2+q_s\\ddot s",
+    "symbols": "s is dimensionless; t is seconds; joint q may be radians or metres.",
+    "derivation": [
+      "Specify the sequence of configurations independently of time.",
+      "Choose a monotone timing law that maps start time to s=0 and end time to s=1.",
+      "Use the chain rule to compute rates and accelerations, then check limits."
+    ],
+    "example": {
+      "problem": "A joint moves along q(s)=2s rad with linear timing s=t/4 over 4 s.",
+      "steps": [
+        "q_s=2 rad and q_ss=0.",
+        "ṡ=1/4 s⁻¹ and s̈=0 during the open interval.",
+        "q̇=2×1/4=0.5 rad/s."
+      ],
+      "result": "The interior trajectory has constant speed 0.5 rad/s; starting and stopping it abruptly would introduce discontinuities."
+    },
+    "misconception": "A smooth-looking geometric curve does not guarantee smooth or feasible timing.",
+    "practice": {
+      "prompt": "A joint changes by 3 rad in 6 s using linear timing. What is its interior speed?",
+      "answer": 0.5,
+      "unit": "rad/s",
+      "tolerance": 0.001,
+      "solution": [
+        "For a linear path and timing, speed is displacement divided by duration.",
+        "3/6=0.5 rad/s."
+      ]
+    },
+    "python": "duration=6.\nq0,q1=0.,3.\nprint((q1-q0)/duration)",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "31": {
+    "why": "A point-to-point motion can start and finish at rest by choosing a polynomial that satisfies endpoint constraints.",
+    "explanation": [
+      "A cubic polynomial has four coefficients, allowing four independent scalar boundary conditions. For zero endpoint velocity, use initial and final position plus initial and final velocity. With normalized time u=t/T, the progress function is s(u)=3u²−2u³. Multiplying by the desired joint displacement and adding q₀ gives the trajectory.",
+      "This cubic has zero endpoint velocity, but its endpoint accelerations are generally nonzero. Joining it to a stationary segment therefore creates an acceleration discontinuity. That distinction matters when comparing cubic and quintic motions. Duration T controls rate and acceleration magnitudes without changing the geometric joint-space segment."
+    ],
+    "equation": "q(t)=q_0+(q_f-q_0)(3u^2-2u^3),\\qquad u=t/T",
+    "symbols": "q₀,qf share joint units; T and t are seconds; this expression is intended for 0≤t≤T.",
+    "derivation": [
+      "Set s(0)=0 and s(1)=1.",
+      "Set ds/du to zero at both endpoints.",
+      "Solve the four coefficient constraints to get 3u²−2u³."
+    ],
+    "example": {
+      "problem": "Move q from 0 to 2 rad in T=4 s. Evaluate at t=2 s.",
+      "steps": [
+        "u=2/4=0.5.",
+        "s=3×0.25−2×0.125=0.5.",
+        "q=0+2×0.5=1 rad."
+      ],
+      "result": "At the midpoint the joint is at 1 rad. Its midpoint velocity is 0.75 rad/s."
+    },
+    "misconception": "A cubic cannot generally impose six independent endpoint position, velocity and acceleration conditions.",
+    "practice": {
+      "prompt": "For a cubic move from 1 to 3 rad, what is q at normalized time u=0.5?",
+      "answer": 2,
+      "unit": "rad",
+      "tolerance": 0.001,
+      "solution": [
+        "The cubic progress at u=0.5 is 0.5.",
+        "q=1+(3−1)×0.5=2 rad."
+      ]
+    },
+    "python": "def cubic(u): return 3*u*u-2*u*u*u\nprint(1.+(3.-1.)*cubic(.5))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "32": {
+    "why": "If position, velocity and acceleration must match at both ends, six boundary conditions require a richer polynomial.",
+    "explanation": [
+      "A quintic has six coefficients. With normalized time u=t/T, the zero-endpoint-rate and zero-endpoint-acceleration progress function is 10u³−15u⁴+6u⁵. Its position and first two time derivatives join smoothly to stationary endpoints.",
+      "Zero endpoint acceleration does not mean zero acceleration everywhere, and finite acceleration does not guarantee a bounded actuator torque under every model. Jerk is the derivative of acceleration; this quintic does not generally have zero endpoint jerk. After generating a trajectory, check sampled or analytically bounded rates, accelerations and model-based effort requirements."
+    ],
+    "equation": "s(u)=10u^3-15u^4+6u^5,\\quad q=q_0+(q_f-q_0)s(u)",
+    "symbols": "u=t/T is dimensionless. Velocity scales with 1/T, acceleration with 1/T² and jerk with 1/T³.",
+    "derivation": [
+      "Impose s(0)=0, s(1)=1 and zero first and second derivatives at u=0 and u=1.",
+      "The initial conditions eliminate constant, linear and quadratic terms.",
+      "Solve the remaining three equations for coefficients 10, −15 and 6."
+    ],
+    "example": {
+      "problem": "Move from q₀=−1 rad to qf=3 rad and evaluate u=0.5.",
+      "steps": [
+        "s(0.5)=10/8−15/16+6/32=0.5.",
+        "The joint displacement is 4 rad.",
+        "q=−1+4×0.5=1 rad."
+      ],
+      "result": "At half duration the joint is at 1 rad, with zero acceleration at the endpoints."
+    },
+    "misconception": "Quintic interpolation is smooth in the specified joint coordinates; it does not automatically make the Cartesian tool path straight.",
+    "practice": {
+      "prompt": "Evaluate quintic progress s at u=1.",
+      "answer": 1,
+      "unit": "",
+      "tolerance": 0.001,
+      "solution": [
+        "Substitute u=1.",
+        "10−15+6=1."
+      ]
+    },
+    "python": "def quintic(u): return 10*u**3-15*u**4+6*u**5\nprint(quintic(1.))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "33": {
+    "why": "Cartesian interpolation separates straight-line position motion from a meaningful orientation path.",
+    "explanation": [
+      "LERP forms a straight segment between two position vectors. If the progress variable is between zero and one, the interpolated point lies on that segment. The speed along it depends on the timing assigned to progress. Choosing position waypoints does not guarantee that an IK branch exists continuously along the segment.",
+      "For unit quaternions, SLERP follows a constant-angular-speed great-circle path for linear progress. Because q and −q encode the same rotation, flip an endpoint sign when their dot product is negative to choose the shorter quaternion arc. Near equal orientations, a normalized linear blend is a useful numerical limit; an unnormalized component blend is not generally SLERP."
+    ],
+    "equation": "p(u)=(1-u)p_0+up_1,\\quad q(u)=\\frac{\\sin((1-u)\\Omega)}{\\sin\\Omega}q_0+\\frac{\\sin(u\\Omega)}{\\sin\\Omega}q_1",
+    "symbols": "q₀ and q₁ are normalized, sign-adjusted quaternions; cos Ω=q₀·q₁. u is dimensionless.",
+    "derivation": [
+      "Interpolate corresponding Cartesian coordinates using the same progress u.",
+      "Normalize orientation endpoints and align their signs.",
+      "Use sine-weighted interpolation, handling the near-zero-angle limit separately."
+    ],
+    "example": {
+      "problem": "Interpolate position from (0,0,0) m to (2,4,0) m at u=0.25.",
+      "steps": [
+        "The displacement is (2,4,0) m.",
+        "Take one quarter: (0.5,1,0) m.",
+        "Add the start point."
+      ],
+      "result": "Position is (0.5,1,0) m. Orientation must be interpolated separately."
+    },
+    "misconception": "Linearly interpolating Euler angles can cross wraps or chart singularities and does not generally produce constant angular velocity.",
+    "practice": {
+      "prompt": "LERP from X=1 m to X=5 m at u=0.25 gives what X?",
+      "answer": 2,
+      "unit": "m",
+      "tolerance": 0.001,
+      "solution": [
+        "The displacement is 4 m.",
+        "1+0.25×4=2 m."
+      ]
+    },
+    "python": "import numpy as np\np0,p1=np.array([1.,0.,0.]),np.array([5.,0.,0.])\nprint(p0+.25*(p1-p0))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "34": {
+    "why": "Feasible endpoints are insufficient: the robot must satisfy constraints at every intermediate state of the motion.",
+    "explanation": [
+      "Joint limits restrict configuration. Reachability restricts attainable tool poses. Collision constraints depend on the full link geometry and environment, not only on the hand’s point. A tool path can avoid an obstacle while the elbow collides with it, and two collision-free configurations can be separated by a colliding interpolation.",
+      "Discrete sampling is an approximation. Fast motion or a narrow obstacle may be missed between samples. Increase sampling density according to motion and geometry bounds or use continuous collision checking where available. Also validate joint velocities, accelerations and singularity-related behaviour; a geometric path alone carries no timing guarantee."
+    ],
+    "equation": "q_{min}\\le q(t)\\le q_{max},\\qquad d_{collision}(q(t))>0",
+    "symbols": "q bounds use joint units; signed distance is metres in a specified collision model. A positive margin is normally preferable to exact contact.",
+    "derivation": [
+      "Generate the complete configuration sequence, including an explicit IK branch.",
+      "Check bounds and link-environment/self-collision at intermediate states.",
+      "Refine checking resolution or use continuous methods, then validate the timed motion."
+    ],
+    "example": {
+      "problem": "An interval limit is −90°≤q≤90°. A planned waypoint is q=100°.",
+      "steps": [
+        "Compare 100° with the upper bound 90°.",
+        "The waypoint exceeds the bound by 10°.",
+        "Changing timing cannot repair a position-limit violation."
+      ],
+      "result": "The waypoint must be rejected or replanned."
+    },
+    "misconception": "A workspace marker is not a collision model. The current two-link lab annulus only represents ideal point reachability.",
+    "practice": {
+      "prompt": "A joint limit is 1.5 rad and a waypoint is 1.8 rad. How far does it exceed the upper bound?",
+      "answer": 0.3,
+      "unit": "rad",
+      "tolerance": 0.001,
+      "solution": [
+        "Subtract the bound from the waypoint.",
+        "1.8−1.5=0.3 rad."
+      ]
+    },
+    "python": "q=1.8; low,high=-1.5,1.5\nprint(max(0.,q-high,low-q))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "35": {
+    "why": "A path can be made slower without changing its geometry, but the timing change affects different derivatives by different factors.",
+    "explanation": [
+      "Let q(t) be a known motion. Stretch its duration by a positive factor k using q_new(t)=q_old(t/k). The chain rule gives velocity divided by k and acceleration divided by k². For the same robot geometry, slowing down reduces inertial effort but does not remove gravity torque.",
+      "This simple uniform scaling can help meet joint-rate and acceleration limits. It cannot fix collisions, unreachable points or discontinuous paths. A more advanced time-scaling algorithm can vary speed along the path while respecting constraints. Validate the resulting complete trajectory rather than assuming a selected duration is adequate."
+    ],
+    "equation": "\\dot q_{new}=\\frac1k\\dot q_{old}(t/k),\\qquad \\ddot q_{new}=\\frac1{k^2}\\ddot q_{old}(t/k)",
+    "symbols": "k is dimensionless and positive. Joint rate and acceleration units remain rad/s and rad/s² for revolute joints.",
+    "derivation": [
+      "Substitute t/k into the original trajectory.",
+      "Differentiate once and multiply by 1/k.",
+      "Differentiate again and multiply by a second 1/k."
+    ],
+    "example": {
+      "problem": "An original trajectory peaks at 2 rad/s and 8 rad/s². Double its duration.",
+      "steps": [
+        "k=2.",
+        "Peak velocity becomes 2/2=1 rad/s.",
+        "Peak acceleration becomes 8/4=2 rad/s²."
+      ],
+      "result": "Duration doubling halves peak rate and quarters peak acceleration."
+    },
+    "misconception": "Slower motion still needs gravity compensation for a loaded arm. Zero velocity does not imply zero holding torque.",
+    "practice": {
+      "prompt": "If duration triples, an original 9 rad/s² acceleration peak becomes what?",
+      "answer": 1,
+      "unit": "rad/s²",
+      "tolerance": 0.001,
+      "solution": [
+        "k=3, so acceleration is divided by k²=9.",
+        "9/9=1 rad/s²."
+      ]
+    },
+    "python": "k=3.\nprint(\"new acceleration peak:\",9./k**2)",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "36": {
+    "why": "Two links with the same mass can require different torques to accelerate because their mass is distributed differently.",
+    "explanation": [
+      "Mass measures resistance to translational acceleration. Centre of mass is the mass-weighted mean position. Rotational inertia additionally depends on how far each mass element lies from the rotation axis: distant mass contributes in proportion to squared distance. The full 3D inertia tensor is expressed in a named frame about a named point.",
+      "A point mass m at perpendicular distance r from an axis has inertia mr². A uniform slender rod of length L rotating about an end has mL²/3 about an axis perpendicular to the rod. Moving the reference point requires the parallel-axis theorem; rotating the reference axes requires a tensor coordinate transformation. Do not confuse a change of reference point with a mere change of basis."
+    ],
+    "equation": "I=\\sum_j m_jr_{\\perp,j}^2,\\qquad r_C=\\frac{\\sum_jm_jr_j}{\\sum_jm_j}",
+    "symbols": "Mass is kg, position m and rotational inertia kg·m².",
+    "derivation": [
+      "Choose the point and axis about which rotation is measured.",
+      "Multiply each point mass by the square of its perpendicular distance.",
+      "Add the contributions; use an integral for a continuously distributed body."
+    ],
+    "example": {
+      "problem": "A 2 kg point mass lies 0.5 m from the rotation axis.",
+      "steps": [
+        "Square the perpendicular distance: 0.25 m².",
+        "Multiply by 2 kg.",
+        "If the distance doubles, the inertia grows by a factor of four."
+      ],
+      "result": "I=0.5 kg·m²."
+    },
+    "misconception": "A body does not have one universal inertia number. The axis, point and tensor reference frame matter.",
+    "practice": {
+      "prompt": "A 3 kg point mass is 0.4 m from an axis. Find its inertia about that axis.",
+      "answer": 0.48,
+      "unit": "kg·m²",
+      "tolerance": 0.001,
+      "solution": [
+        "I=mr².",
+        "3×0.4²=0.48 kg·m²."
+      ]
+    },
+    "python": "m,r=3.,.4\nprint(m*r*r)",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "37": {
+    "why": "Holding an arm still may require torque even when its velocity and acceleration are both zero.",
+    "explanation": [
+      "Force acts along a line. Torque about a chosen origin depends on both the force and where it is applied: τ=r×F. Only the perpendicular force component contributes to torque magnitude. A force applied along a line through the joint axis produces no torque about that axis, although it may still load bearings or links.",
+      "For a simple link holding a point mass against gravity, the gravity torque depends on its centre-of-mass lever arm. Declare the angle reference before writing sin or cos. Here θ is measured from the horizontal, +Z is the hinge axis, and gravity points downward. The holding actuator supplies the opposite of the gravity-produced torque."
+    ],
+    "equation": "|\\tau_g|=mgr|\\cos\\theta|\\quad\\text{(angle measured from horizontal)}",
+    "symbols": "m is kg, g≈9.81 m/s², r is the joint-to-mass distance in m; torque is N·m.",
+    "derivation": [
+      "Write the downward gravitational force (0,−mg,0).",
+      "Write the lever arm r(cos θ,sin θ,0).",
+      "Take r×F; its Z component is −mgr cos θ."
+    ],
+    "example": {
+      "problem": "A 1 kg point load is 0.5 m from a hinge on a horizontal link.",
+      "steps": [
+        "θ=0 so cos θ=1.",
+        "Gravity produces −1×9.81×0.5=−4.905 N·m about +Z.",
+        "A static holding actuator supplies +4.905 N·m in this ideal model."
+      ],
+      "result": "The holding torque magnitude is 4.905 N·m."
+    },
+    "misconception": "Changing the angle reference from horizontal to vertical changes the trigonometric form; it does not change the physical torque.",
+    "practice": {
+      "prompt": "A 2 kg point load is 0.3 m from a hinge on a horizontal massless link. What holding torque magnitude is needed?",
+      "answer": 5.886,
+      "unit": "N·m",
+      "tolerance": 0.001,
+      "solution": [
+        "Use mgr at θ=0.",
+        "2×9.81×0.3=5.886 N·m."
+      ]
+    },
+    "python": "m,g,r=2.,9.81,.3\nprint(m*g*r)",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "38": {
+    "why": "Energy provides a compact route from link motion and height to the equations that determine joint effort.",
+    "explanation": [
+      "Translational kinetic energy is one half mass times speed squared. A rigid link also has rotational kinetic energy about its centre of mass. Use either a properly combined rigid-body expression or centre-of-mass translation plus rotation about the centre; counting both a full joint-axis inertia term and the same centre-of-mass translation term would double-count energy.",
+      "Gravitational potential energy is mgh relative to an arbitrary reference height in a uniform gravitational field. Adding a constant to potential energy changes no resulting gravity torque because derivatives remove that constant. The energy method remains useful for coupled robots: joint velocities determine link velocities, and those link energies add into a total kinetic energy."
+    ],
+    "equation": "K=\\tfrac12mv_C^Tv_C+\\tfrac12\\omega^TI_C\\omega,\\qquad V=mgh",
+    "symbols": "K and V are joules; I_C is inertia about the centre of mass in a compatible basis.",
+    "derivation": [
+      "Find each link centre-of-mass velocity from the joint motion.",
+      "Add its translational and centre-of-mass rotational kinetic energies.",
+      "Add gravitational potential energies, using a consistent vertical direction and datum."
+    ],
+    "example": {
+      "problem": "A 2 kg point mass moves at 3 m/s at height 0.5 m.",
+      "steps": [
+        "K=0.5×2×3²=9 J.",
+        "V=2×9.81×0.5=9.81 J relative to h=0.",
+        "Total mechanical energy is 18.81 J in this simplified model."
+      ],
+      "result": "K=9 J and V=9.81 J."
+    },
+    "misconception": "Potential energy depends on the chosen zero height; forces and torques depend on changes or derivatives, not that arbitrary zero.",
+    "practice": {
+      "prompt": "What is the translational kinetic energy of a 4 kg body moving at 2 m/s?",
+      "answer": 8,
+      "unit": "J",
+      "tolerance": 0.001,
+      "solution": [
+        "K=½mv².",
+        "0.5×4×2²=8 J."
+      ]
+    },
+    "python": "m,v=4.,2.\nprint(.5*m*v*v)",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "39": {
+    "why": "A torque equation can be derived from energy rather than memorized from a diagram.",
+    "explanation": [
+      "Define the Lagrangian L=K−V using generalized coordinates q. For each coordinate, the Euler–Lagrange equation combines the time derivative of ∂L/∂q̇ with −∂L/∂q. Generalized actuator torque appears on the right. The method assumes the chosen coordinates already incorporate ideal kinematic constraints; additional nonconservative forces need explicit terms.",
+      "Consider a point-mass pendulum with θ measured from the downward vertical. Its kinetic energy is ½ml²θ̇² and potential energy can be mgl(1−cos θ). Differentiating yields ml²θ̈+mgl sin θ=τ. This angle convention differs from the horizontal convention used in the holding-torque example, so the sine/cosine expressions should not be mixed."
+    ],
+    "equation": "\\frac{d}{dt}\\frac{\\partial L}{\\partial\\dot q_i}-\\frac{\\partial L}{\\partial q_i}=\\tau_i",
+    "symbols": "L is joules; a revolute generalized coordinate is radians and its generalized force is torque in N·m.",
+    "derivation": [
+      "Compute ∂L/∂θ̇=ml²θ̇ and differentiate in time.",
+      "Compute ∂L/∂θ=−mgl sin θ.",
+      "Subtract that partial derivative to obtain the positive gravity term on the left."
+    ],
+    "example": {
+      "problem": "For m=1 kg and l=1 m, find torque for θ=0 and θ̈=2 rad/s².",
+      "steps": [
+        "The gravity term is 9.81 sin 0=0.",
+        "The inertia term is 1×1²×2=2 N·m.",
+        "There is no damping term in this ideal model."
+      ],
+      "result": "Required torque is 2 N·m."
+    },
+    "misconception": "L=K−V is an energy function, not the final torque equation; the Euler–Lagrange derivatives produce the dynamics.",
+    "practice": {
+      "prompt": "For the same pendulum at θ=0 and θ̈=3 rad/s², what actuator torque is required?",
+      "answer": 3,
+      "unit": "N·m",
+      "tolerance": 0.001,
+      "solution": [
+        "Gravity torque vanishes at the downward vertical.",
+        "ml²θ̈=1×1²×3=3 N·m."
+      ]
+    },
+    "python": "import sympy as sp\nm,l,v=sp.symbols(\"m l v\", positive=True)\nK=sp.Rational(1,2)*m*l**2*v**2\nprint(sp.diff(K,v))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "40": {
+    "why": "A serial chain can calculate required torques efficiently by passing motion outward and forces inward.",
+    "explanation": [
+      "Recursive Newton–Euler inverse dynamics starts from known base motion and prescribed joint positions, velocities and accelerations. The outward pass propagates angular and linear motion to each link and its centre of mass. Each link then requires inertial force and moment consistent with that acceleration.",
+      "The inward pass accumulates the effects of distal links and any specified tool wrench. Project the resulting wrench onto each joint’s motion axis to obtain generalized effort. Every cross product, inertia tensor and wrench must use compatible frames and origins. Gravity can be included through a consistent base-acceleration convention or explicit forces, but should not be counted twice."
+    ],
+    "equation": "F=ma_C,\\qquad N=I_C\\alpha+\\omega\\times(I_C\\omega)",
+    "symbols": "F is N, N is N·m, a_C is m/s² and α is rad/s²; this is the link inertial wrench before recursion.",
+    "derivation": [
+      "Propagate joint motion from base to tip.",
+      "Compute each link’s centre-of-mass force and rotational inertial moment.",
+      "Accumulate distal wrenches from tip to base and project onto joint axes."
+    ],
+    "example": {
+      "problem": "A single rotor has inertia 0.5 kg·m² about its fixed principal axis and angular acceleration 4 rad/s².",
+      "steps": [
+        "Motion is about a principal axis so ω×Iω contributes zero about that axis.",
+        "The inertial torque is Iα.",
+        "0.5×4=2 N·m before any friction or external load."
+      ],
+      "result": "The ideal inertial torque is 2 N·m."
+    },
+    "misconception": "The inward pass does not ignore proximal links. It incorporates each link’s own wrench while accumulating the distal load.",
+    "practice": {
+      "prompt": "A single-axis rotor has inertia 0.2 kg·m² and acceleration 5 rad/s². Find inertial torque.",
+      "answer": 1,
+      "unit": "N·m",
+      "tolerance": 0.001,
+      "solution": [
+        "Use τ=Iα for this fixed principal-axis case.",
+        "0.2×5=1 N·m."
+      ]
+    },
+    "python": "inertia,alpha=.2,5.\nprint(inertia*alpha)",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "41": {
+    "why": "Dynamics can be used either to predict motion from torque or to calculate torque for a desired motion.",
+    "explanation": [
+      "Write robot dynamics as M(q)q̈+h(q,q̇)+g(q)=τ for a model without extra external-force terms. M is the joint inertia matrix, h collects velocity-dependent torques, and g is the gravity vector. One common representation is h=C(q,q̇)q̇; C itself is not uniquely defined by h.",
+      "Inverse dynamics evaluates the left-hand side for prescribed motion. Forward dynamics solves Mq̈=τ−h−g. Prefer a linear solve to explicitly forming M⁻¹. Realistic simulations also need friction, actuator limits and external forces when those effects matter. Numerical integration then advances positions and velocities using the computed acceleration."
+    ],
+    "equation": "\\tau=M(q)\\ddot q+h(q,\\dot q)+g(q),\\qquad M(q)\\ddot q=\\tau-h-g",
+    "symbols": "For all-revolute joints, τ,h,g are N·m and q̈ is rad/s²; M is the corresponding joint inertia matrix.",
+    "derivation": [
+      "For inverse dynamics, calculate all terms at the prescribed q,q̇,q̈.",
+      "For forward dynamics, subtract bias and gravity torque from actuator torque.",
+      "Solve the inertia system and integrate with a stated time step and method."
+    ],
+    "example": {
+      "problem": "A one-joint model has M=2, h=0, g=3 N·m and actuator torque 7 N·m.",
+      "steps": [
+        "The net acceleration-producing torque is 7−0−3=4 N·m.",
+        "Solve 2q̈=4.",
+        "The resulting acceleration is 2 rad/s²."
+      ],
+      "result": "Forward dynamics gives q̈=2 rad/s²."
+    },
+    "misconception": "A correct inverse-dynamics calculation does not guarantee that a motor can supply its requested torque.",
+    "practice": {
+      "prompt": "For M=4, h=1, g=3 and τ=12, find q̈.",
+      "answer": 2,
+      "unit": "rad/s²",
+      "tolerance": 0.001,
+      "solution": [
+        "Subtract bias torques: 12−1−3=8.",
+        "Solve 4q̈=8 to get 2 rad/s²."
+      ]
+    },
+    "python": "import numpy as np\nM=np.array([[4.]])\nprint(np.linalg.solve(M,np.array([12.-1.-3.])))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "42": {
+    "why": "A command based only on the desired motion cannot react to an unexpected load. Feedback measures the discrepancy and adjusts the command.",
+    "explanation": [
+      "An open-loop system applies input without correcting it from measured output. A closed-loop system compares desired and measured behaviour. Define error e=q_desired−q_measured. A proportional controller increases its command in the direction that reduces this signed error, provided the plant’s input sign is modeled correctly.",
+      "Feedback performance depends on the entire loop: sensor noise, delay, sampling rate, actuator saturation and plant dynamics. More gain is not always better. It can amplify noise, create oscillation or destabilize a delayed system. In the academy, controller exercises must remain simulated until the model and validation requirements are established."
+    ],
+    "equation": "e=q_d-q,\\qquad u=K_pe",
+    "symbols": "For a torque-driven revolute joint, e is rad and Kp has units N·m/rad.",
+    "derivation": [
+      "Measure the current state in the same coordinates as the target.",
+      "Subtract measured state from desired state to obtain signed error.",
+      "Apply feedback and observe how the plant changes the error over time."
+    ],
+    "example": {
+      "problem": "A target is 1 rad, measured position 0.7 rad and Kp=10 N·m/rad.",
+      "steps": [
+        "e=1−0.7=0.3 rad.",
+        "u=10×0.3.",
+        "The commanded torque is positive under the stated sign convention."
+      ],
+      "result": "The proportional command is 3 N·m."
+    },
+    "misconception": "Closing a feedback loop does not by itself prove stability. Gains and timing must be evaluated with the plant.",
+    "practice": {
+      "prompt": "With target 2 rad, measured position 1.5 rad and Kp=4 N·m/rad, what is the proportional command?",
+      "answer": 2,
+      "unit": "N·m",
+      "tolerance": 0.001,
+      "solution": [
+        "e=2−1.5=0.5 rad.",
+        "4×0.5=2 N·m."
+      ]
+    },
+    "python": "target,measured,kp=2.,1.5,4.\nprint(kp*(target-measured))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "43": {
+    "why": "PID combines present error, accumulated error and error trend, giving three different ways to influence a simulated joint.",
+    "explanation": [
+      "Proportional action reacts to current error. Integral action accumulates persistent error and can remove some steady-state offsets. Derivative action responds to the rate of error change and can provide damping. Their units differ so the summed terms all have the units of the commanded input.",
+      "In discrete time, accumulate I←I+eΔt and estimate the derivative using successive samples or a filter. A derivative on noisy measurements can generate large commands. If the actuator saturates while the integral keeps growing, windup can cause overshoot after the error changes sign. Use saturation-aware anti-windup and test disturbances in simulation."
+    ],
+    "equation": "u=K_pe+K_i\\int e\\,dt+K_d\\dot e",
+    "symbols": "For torque output, Kp is N·m/rad, Ki is N·m/(rad·s), and Kd is N·m·s/rad.",
+    "derivation": [
+      "Compute the instantaneous error term.",
+      "Update the integral using the sample interval and handle actuator saturation.",
+      "Estimate or filter the error rate, combine the terms and apply bounded output."
+    ],
+    "example": {
+      "problem": "Let e=0.2 rad, accumulated error 0.1 rad·s, error rate −0.3 rad/s and gains Kp=10, Ki=2, Kd=1 in compatible units.",
+      "steps": [
+        "The P term is 10×0.2=2 N·m.",
+        "The I term is 2×0.1=0.2 N·m.",
+        "The D term is 1×(−0.3)=−0.3 N·m."
+      ],
+      "result": "Total command is 1.9 N·m before saturation."
+    },
+    "misconception": "Integral action is not a free fix for every offset. Without anti-windup it can make saturated responses worse.",
+    "practice": {
+      "prompt": "For e=0.5, integral=0.2, derivative=−0.1 and gains (2,1,3), compute PID output.",
+      "answer": 0.9,
+      "unit": "N·m",
+      "tolerance": 0.001,
+      "solution": [
+        "P=1, I=0.2 and D=−0.3.",
+        "Sum: 1+0.2−0.3=0.9 N·m."
+      ]
+    },
+    "python": "e,integral,derivative=.5,.2,-.1\nkp,ki,kd=2.,1.,3.\nprint(kp*e+ki*integral+kd*derivative)",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "44": {
+    "why": "Feedback can react to gravity-induced error, or a model can predict the gravity load before an error develops.",
+    "explanation": [
+      "Gravity compensation adds a modeled g(q) term to feedback. When the gravity model is accurate, the feedback no longer has to build a large position error just to hold a static load. Errors in mass, centre of mass or coordinate convention leave a residual load for feedback to handle.",
+      "Computed-torque control goes further: command τ=M(q)a_cmd+h(q,q̇)+g(q), where a_cmd=q̈d+Kd(q̇d−q̇)+Kp(qd−q). Under an exact, fully actuated model, substituting into the dynamics gives the chosen error-acceleration relationship. Real model mismatch, limits and sampling prevent treating this cancellation as exact in practice."
+    ],
+    "equation": "\\tau=M(q)\\big(\\ddot q_d+K_d\\dot e+K_pe\\big)+h(q,\\dot q)+g(q)",
+    "symbols": "e=qd−q. Gains inside this acceleration command have units s⁻² and s⁻¹ for matching revolute coordinates.",
+    "derivation": [
+      "Choose an acceleration command that corrects position and velocity error.",
+      "Map it into torque through the inertia model.",
+      "Add the model’s velocity-dependent and gravity torques, then respect actuator limits."
+    ],
+    "example": {
+      "problem": "For a scalar model M=2, h=0 and g=3 N·m, request a_cmd=1 rad/s².",
+      "steps": [
+        "The inertial effort is 2×1=2 N·m.",
+        "Add gravity compensation of 3 N·m.",
+        "The total commanded torque is 5 N·m."
+      ],
+      "result": "With an exact model, this produces 1 rad/s² acceleration."
+    },
+    "misconception": "Gravity compensation and computed torque are related but different: gravity compensation alone does not cancel inertial coupling.",
+    "practice": {
+      "prompt": "For M=3, a_cmd=2, h=1 and g=4, compute model-based torque.",
+      "answer": 11,
+      "unit": "N·m",
+      "tolerance": 0.001,
+      "solution": [
+        "Inertial effort is 3×2=6.",
+        "6+1+4=11 N·m."
+      ]
+    },
+    "python": "M,a_cmd,h,g=3.,2.,1.,4.\nprint(M*a_cmd+h+g)",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "45": {
+    "why": "A mathematical feedback law becomes a real system only through sensors, clocks, controllers and actuators.",
+    "explanation": [
+      "An encoder measures position indirectly through counts; velocity is often estimated from changes over time. Motor drivers and lower-level loops convert commands into electrical and mechanical effort. The high-level controller must know which quantity it commands: position, velocity and torque interfaces imply different plant behaviour.",
+      "Sampling introduces time between observations. Delay, quantization, noisy derivatives and actuator limits all affect the closed-loop response. Treat an ideal simulated joint as a starting model, then add one imperfection at a time. Separate motor-side and joint-side quantities when gearing is present, and define encoder scale, sign and zero offset explicitly."
+    ],
+    "equation": "\\Delta q=\\frac{2\\pi}{N},\\qquad \\hat{\\dot q}_k=\\frac{q_k-q_{k-1}}{\\Delta t}",
+    "symbols": "N is counts per joint revolution after any gearing convention; Δq is rad/count and Δt is seconds.",
+    "derivation": [
+      "Convert encoder counts into joint coordinates with a declared scale and offset.",
+      "Estimate velocity using the actual sample interval and appropriate filtering.",
+      "Compute the command for the configured actuator interface and apply limits."
+    ],
+    "example": {
+      "problem": "An encoder provides 4096 counts per joint revolution.",
+      "steps": [
+        "One revolution is 2π rad.",
+        "Divide by 4096 to get approximately 0.00153398 rad/count.",
+        "A 1024-count change is one quarter revolution."
+      ],
+      "result": "1024 counts correspond to π/2 rad."
+    },
+    "misconception": "A controller designed for torque input cannot be assumed to behave identically when connected to an internal position-servo interface.",
+    "practice": {
+      "prompt": "A 2048-count-per-revolution joint encoder changes by 512 counts. What angle change is that? Round to 3 decimals.",
+      "answer": 1.5707963268,
+      "unit": "rad",
+      "tolerance": 0.001,
+      "solution": [
+        "512/2048=1/4 revolution.",
+        "A quarter of 2π is π/2≈1.570796 rad."
+      ]
+    },
+    "python": "from math import pi\ncounts,counts_per_turn=512,2048\nprint(2*pi*counts/counts_per_turn)",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  },
+  "46": {
+    "why": "ROS 2 communication should match the task: streaming measurements, requesting a quick operation and tracking a long-running goal are different interactions.",
+    "explanation": [
+      "A node is a running participant that uses named, typed interfaces. Topics carry streams of messages, such as joint feedback. Services exchange a request and response for a bounded operation. Actions represent goals that may take time and expose feedback, results and cancellation semantics. Implementing cancellation behaviour belongs to the action server; the name alone does not provide correct behaviour.",
+      "For a simulated arm, joint states are naturally published as a topic, a short configuration query can be a service, and trajectory execution fits an action. Matching names is not sufficient for communication: message types, discovery and applicable quality-of-service policies must also agree. Keep long operations out of blocking callbacks that prevent the executor from processing other work."
+    ],
+    "equation": "\\text{goal}\\longrightarrow\\text{feedback}(t)\\longrightarrow\\text{result}",
+    "symbols": "This is a communication sequence, not a physical equation. Message timestamps and trajectory times use declared ROS time semantics.",
+    "derivation": [
+      "Decide whether the interaction is a stream, a bounded exchange or a long-running goal.",
+      "Choose the interface type and declare its message schema.",
+      "Specify feedback, timeouts and cancellation handling where the task requires them."
+    ],
+    "example": {
+      "problem": "A simulator needs continuous joint positions and a cancellable three-second arm motion.",
+      "steps": [
+        "Publish changing joint positions on a typed topic.",
+        "Send the long-running trajectory through an action interface.",
+        "Report progress and a final success or failure result."
+      ],
+      "result": "Use a topic for the feedback stream and an action for the motion goal."
+    },
+    "misconception": "ROS services can be called asynchronously. Their request-response pattern does not require blocking the whole node while waiting.",
+    "practice": {
+      "prompt": "A task must send progress feedback and support cancelling a long-running goal. Choose the interface.",
+      "answer": "Action",
+      "unit": "choice",
+      "tolerance": 0.001,
+      "solution": [
+        "An action provides goal, feedback and result semantics suitable for long-running cancellable tasks.",
+        "A topic is a stream; a service is a request-response exchange."
+      ],
+      "choices": [
+        "Topic",
+        "Service",
+        "Action"
+      ]
+    },
+    "python": "# Run only in a configured ROS 2 environment.\n# Inspect interfaces before writing a node:\n# ros2 topic list\n# ros2 service list\n# ros2 action list",
+    "references": [
+      {
+        "label": "Official ROS 2 documentation",
+        "url": "https://docs.ros.org/en/jazzy/Concepts/Basic/About-Interfaces.html"
+      }
+    ]
+  },
+  "47": {
+    "why": "A reproducible robot application separates package source, generated build outputs, startup orchestration and runtime configuration.",
+    "explanation": [
+      "A ROS workspace contains package source under src. Each package declares metadata and dependencies so colcon can build the workspace. Build, install and log directories are generated outputs; editing an installed artifact is fragile because the next build may replace it. Source the installed workspace setup in the environment where you run its nodes.",
+      "Launch files start related nodes and apply names, parameters and remappings. YAML commonly stores runtime parameters separately from node code. A reproducible setup records versions, dependencies and launch arguments. The academy’s core browser remains usable without this environment; ROS commands shown here are study material for a separate Linux simulation setup."
+    ],
+    "equation": "\\text{source}\\xrightarrow{\\text{colcon build}}\\text{install}\\xrightarrow{\\text{source setup}}\\text{runtime environment}",
+    "symbols": "Paths are relative to a chosen ROS workspace; commands below are not executed by the browser.",
+    "derivation": [
+      "Place source packages under the workspace src directory.",
+      "Build from the workspace root so dependencies can be ordered.",
+      "Source the generated setup and use launch files plus parameters to reproduce a run."
+    ],
+    "example": {
+      "problem": "A node’s gain is changed by editing a file inside install, then disappears after a rebuild.",
+      "steps": [
+        "The install directory is generated output.",
+        "Move the gain into the package source configuration or runtime parameter file.",
+        "Rebuild and launch with that declared configuration."
+      ],
+      "result": "The lasting fix belongs in source/configuration, not a generated install artifact."
+    },
+    "misconception": "A successful colcon build does not prove that the correct overlay was sourced in the shell running the node.",
+    "practice": {
+      "prompt": "Which workspace directory should contain the editable package sources?",
+      "answer": "src",
+      "unit": "choice",
+      "tolerance": 0.001,
+      "solution": [
+        "The src directory contains package source.",
+        "build and install are generated outputs."
+      ],
+      "choices": [
+        "src",
+        "build",
+        "install"
+      ]
+    },
+    "python": "# In a separate, configured ROS workspace:\n# colcon build --symlink-install\n# source install/setup.bash\n# ros2 launch your_package your_launch_file.py",
+    "references": [
+      {
+        "label": "Official ROS 2 documentation",
+        "url": "https://docs.ros.org/en/jazzy/Concepts/Basic/About-Interfaces.html"
+      }
+    ]
+  },
+  "48": {
+    "why": "A robot can look correct in a 3D viewer while having an incorrect coordinate tree, collision model or inertia definition.",
+    "explanation": [
+      "URDF describes links and joints, including joint origins and axes. A link can have separate visual, collision and inertial descriptions. Xacro generates XML using reusable parameters and macros; its output must still satisfy the robot-description semantics. A joint origin transform and the joint’s variable motion are distinct pieces of the chain.",
+      "TF2 tracks named frame transforms over time. Robot state publication uses the robot model and joint states to update link transforms. RViz displays the resulting model and data, but visual appearance alone does not validate axes, units, timestamps or inertial properties. Inspect a known configuration numerically and check that every required frame connects to the selected fixed frame."
+    ],
+    "equation": "T_{parent,child}(q)=T_{origin}\\,T_{joint}(q)",
+    "symbols": "URDF lengths are metres and angles radians; joint-axis components are expressed in the joint frame.",
+    "derivation": [
+      "Declare each link and its parent-child joint connection.",
+      "Set fixed origin and joint-axis geometry using the model convention.",
+      "Publish joint state, inspect the frame tree and verify known poses independently."
+    ],
+    "example": {
+      "problem": "A revolute joint has a fixed parent-to-joint X offset of 1 m and zero angle.",
+      "steps": [
+        "The joint motion at q=0 is identity.",
+        "The child origin follows the fixed joint origin.",
+        "Its parent-frame location is (1,0,0) m before any child visual offset."
+      ],
+      "result": "The child origin is at X=1 m, independent of where a decorative mesh origin is drawn."
+    },
+    "misconception": "Visual geometry offsets do not change the kinematic joint origin. Editing the mesh alone cannot repair a wrong TF chain.",
+    "practice": {
+      "prompt": "Which URDF element defines where a link’s mass is concentrated and how it resists rotation?",
+      "answer": "inertial",
+      "unit": "choice",
+      "tolerance": 0.001,
+      "solution": [
+        "The inertial element carries mass, centre-of-mass origin and inertia data.",
+        "visual and collision serve different purposes."
+      ],
+      "choices": [
+        "visual",
+        "collision",
+        "inertial"
+      ]
+    },
+    "python": "# In a configured ROS simulation workspace:\n# ros2 run tf2_tools view_frames\n# ros2 topic echo /joint_states\n# Compare a known pose with your independent FK result.",
+    "references": [
+      {
+        "label": "Official ROS 2 documentation",
+        "url": "https://docs.ros.org/en/jazzy/Concepts/Basic/About-Interfaces.html"
+      }
+    ]
+  },
+  "49": {
+    "why": "Motion planning, physics and joint control solve different parts of the same simulated movement.",
+    "explanation": [
+      "MoveIt 2 uses a robot model, planning scene and planning pipeline to produce motion plans. Collision checking reasons about geometry. The physics simulator advances the simulated physical state. ros2_control connects configured controllers to state and command interfaces. A joint trajectory controller follows time-stamped joint waypoints using its supported interface combination and feedback.",
+      "Trace the data rather than treating the stack as one box: planned trajectory → execution request → controller command → simulated plant → joint feedback. A planning success result does not prove that execution occurred or tracked the requested motion. Current Jazzy/Harmonic integration requires a separately configured environment; no native ROS simulation is running inside this lesson reader."
+    ],
+    "equation": "e_q(t)=q_{commanded}(t)-q_{measured}(t)",
+    "symbols": "Joint tracking error is radians for revolute joints or metres for prismatic joints; time bases must agree.",
+    "derivation": [
+      "Validate the robot model, controller configuration and available state feedback.",
+      "Plan a collision-checked, time-parameterized motion and send it to the configured execution interface.",
+      "Compare timestamp-aligned commanded and measured joint states and report the actual result."
+    ],
+    "example": {
+      "problem": "A planned waypoint requests q=1.0 rad, but feedback at its scheduled time is 0.92 rad.",
+      "steps": [
+        "Use matching joint name and timestamp.",
+        "Compute signed tracking error 1.0−0.92.",
+        "The error is 0.08 rad even if the planner had reported success."
+      ],
+      "result": "Measured tracking error is 0.08 rad."
+    },
+    "misconception": "RViz visualization is not the same as physics simulation or successful controller execution.",
+    "practice": {
+      "prompt": "At the same timestamp, command is 0.7 rad and measured position is 0.6 rad. Find signed tracking error.",
+      "answer": 0.1,
+      "unit": "rad",
+      "tolerance": 0.001,
+      "solution": [
+        "Use commanded minus measured.",
+        "0.7−0.6=0.1 rad."
+      ]
+    },
+    "python": "commanded,measured=.7,.6\nprint(commanded-measured)",
+    "references": [
+      {
+        "label": "Official ros2_control documentation",
+        "url": "https://control.ros.org/jazzy/doc/ros2_controllers/joint_trajectory_controller/doc/userdoc.html"
+      }
+    ]
+  },
+  "50": {
+    "why": "A capstone should prove that you can explain, calculate, implement and diagnose a complete simulated manipulation sequence.",
+    "explanation": [
+      "Define a pick-and-place task with explicit object, tool and world frames, start and goal states, constraints and success criteria. Derive or verify the transformations that connect the desired grasp to the tool pose. Check IK candidates, plan an approach and retreat, and validate the entire link motion rather than only the hand’s endpoints.",
+      "During simulated execution, record commanded and measured states with timestamps. Assess placement error, tracking error and collision constraints separately. Introduce a controlled fault such as a wrong tool offset or a frame-sign error, explain its symptoms and locate the responsible layer. A complete report includes reproducible configuration, calculations, tests, failed attempts and an explanation of what transfers to a different robot."
+    ],
+    "equation": "e_p=\\|p_{placed}-p_{goal}\\|,\\qquad \\text{success}=\\text{pose tolerance}\\land\\text{constraint compliance}\\land\\text{verified execution}",
+    "symbols": "Position error is metres; orientation tolerance requires a separately declared rotation-distance metric.",
+    "derivation": [
+      "Specify measurable task success and the complete frame chain.",
+      "Plan and execute only in the separate simulation environment with constraints checked.",
+      "Compare measurements to criteria, diagnose a deliberate fault and explain the result independently."
+    ],
+    "example": {
+      "problem": "The goal is (0.5,0.2,0.1) m and measured placed position is (0.503,0.204,0.1) m.",
+      "steps": [
+        "Position residual is (0.003,0.004,0) m.",
+        "Its Euclidean norm is √(0.000009+0.000016).",
+        "The error is 0.005 m; evaluate this against the specified tolerance along with orientation and other constraints."
+      ],
+      "result": "Position error is 5 mm. This alone is insufficient to certify the whole task."
+    },
+    "misconception": "A successful-looking animation is not mastery evidence. Explain the model, verify numerical results and diagnose an unfamiliar fault.",
+    "practice": {
+      "prompt": "For position residual (0.006,0.008,0) m, what is the placement error?",
+      "answer": 0.01,
+      "unit": "m",
+      "tolerance": 0.001,
+      "solution": [
+        "Square and sum the residual components: 0.000036+0.000064=0.0001.",
+        "The norm is √0.0001=0.01 m."
+      ]
+    },
+    "python": "import numpy as np\nresidual=np.array([.006,.008,0.])\nprint(np.linalg.norm(residual))",
+    "references": [
+      {
+        "label": "Modern Robotics — chapter and video index",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/"
+      }
+    ]
+  }
+}

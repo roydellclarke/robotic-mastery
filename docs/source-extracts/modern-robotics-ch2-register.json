@@ -1,0 +1,55 @@
+{
+  "accessed_date": "2026-12-09",
+  "requested_url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/2-1-degrees-of-freedom-of-a-rigid-body/#department",
+  "method": "Read official publisher-hosted transcript text; no independent audio/video-frame review.",
+  "scope": "One requested embedded video plus four related Chapter 2 transcript pages; not the complete video library.",
+  "full_transcripts_stored": false,
+  "embedded_video": "https://www.youtube.com/watch?v=z29hYlagOYM",
+  "sources": [
+    {
+      "section": "2.1",
+      "title": "Degrees of freedom of a rigid body",
+      "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/2-1-degrees-of-freedom-of-a-rigid-body/",
+      "status": "official transcript reviewed"
+    },
+    {
+      "section": "2.2",
+      "title": "Degrees of freedom of a robot",
+      "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/2-2-degrees-of-freedom-of-a-robot/",
+      "status": "official transcript reviewed"
+    },
+    {
+      "section": "2.3.1",
+      "title": "Configuration-space topology",
+      "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/2-3-1-configuration-space-topology/",
+      "status": "official transcript reviewed"
+    },
+    {
+      "section": "2.4",
+      "title": "Configuration and velocity constraints",
+      "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/2-4-configuration-and-velocity-constraints/",
+      "status": "official transcript reviewed"
+    },
+    {
+      "section": "2.5",
+      "title": "Task space and workspace",
+      "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/2-5-task-space-and-workspace/",
+      "status": "official transcript reviewed"
+    }
+  ],
+  "academy_mapping": {
+    "lesson": 7,
+    "component": "apps/web/components/SourceStudyPack.tsx",
+    "notes": "apps/web/lib/source-study.ts"
+  },
+  "original_extensions": [
+    "Local linear independence calculator",
+    "Pinning, singularity and angle-wrap diagnostic questions",
+    "Independent camera-mount transfer assignment"
+  ],
+  "limitations": [
+    "No claim to have watched the video or extracted timestamps.",
+    "Practice selections do not award mastery.",
+    "Linear calculator is not a general nonlinear mechanism mobility solver."
+  ]
+}

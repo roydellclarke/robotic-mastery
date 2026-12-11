@@ -1,0 +1,702 @@
+{
+  "1": {
+    "analogy": "A map instruction such as “three blocks east and four north” needs direction as well as distance. The arrow is the vector; east and north are its components.",
+    "boundary": "A vector can describe force or velocity too; it is not always a route you physically travel.",
+    "diagram": {
+      "kind": "branch",
+      "nodes": [
+        "Displacement arrow",
+        "X component",
+        "Y component"
+      ],
+      "caption": "One arrow can be resolved into perpendicular components. Changing the measuring frame changes the components, not the physical arrow."
+    },
+    "plain": "A vector tells you both how much and which way. Its components are the amounts measured along your chosen axes; changing those axes changes the description, not the physical arrow."
+  },
+  "2": {
+    "analogy": "Imagine laying a piece of string along a wheel rim. An angle in radians tells you how many wheel radii fit in that arc.",
+    "boundary": "The radius is a length; the angle is a ratio of lengths, not another distance.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Arc length s",
+        "Divide by radius r",
+        "Angle θ in radians"
+      ],
+      "caption": "The same angle results if the circle and its arc are enlarged by the same factor."
+    },
+    "plain": "Radians describe a turn by comparing an arc with its radius. Degrees and radians measure the same angle with different scales; convert before calling a trigonometric function."
+  },
+  "3": {
+    "analogy": "A flashlight casts the shadow of an arrow onto a line: that shadow is a projection. A door hinge illustrates a different operation: a push away from the hinge creates a turning effect.",
+    "boundary": "A dot product produces a scalar; a cross product produces a vector with a right-hand-rule direction. They are different operations.",
+    "diagram": {
+      "kind": "branch",
+      "nodes": [
+        "Two vectors a, b",
+        "Dot: alignment",
+        "Cross: normal vector"
+      ],
+      "caption": "The dot product measures alignment. The cross product encodes an oriented area and is perpendicular to both inputs."
+    },
+    "plain": "The dot product tells you how much two directions line up. The cross product tells you the direction and size of an oriented area, which also makes it useful for turning effects."
+  },
+  "4": {
+    "analogy": "A matrix is like a machine that tells you where each measuring-grid arrow goes. Any vector follows by combining those transformed grid arrows.",
+    "boundary": "Only a linear map preserves vector addition and scaling. A translation alone needs an affine representation.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Input vector v",
+        "Linear map A",
+        "Output Av"
+      ],
+      "caption": "The columns of A are the transformed basis vectors; the map acts on column vectors."
+    },
+    "plain": "A linear transformation gives a consistent rule for moving every vector. Knowing what happens to the coordinate-axis arrows is enough to determine what happens to any combination of them."
+  },
+  "5": {
+    "analogy": "Putting on socks and then shoes is an ordered sequence. Reversing the sequence changes the result. Undoing it also happens in reverse order.",
+    "boundary": "Not every matrix can be undone: an inverse exists only for an invertible square matrix.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Vector v",
+        "Apply B first",
+        "Then A: ABv"
+      ],
+      "caption": "With column vectors, the rightmost matrix acts first. To undo AB, apply A⁻¹ first and then B⁻¹."
+    },
+    "plain": "Combining transformations means doing one operation after another. Their order matters. Undo the last operation first when you reverse the process."
+  },
+  "6": {
+    "analogy": "A speedometer reports how fast your position changes now, rather than the total distance travelled. A partial derivative asks the same question while other inputs stay fixed.",
+    "boundary": "A derivative is a limiting local rate; it does not usually predict a large finite change exactly.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Small input change",
+        "Measure output change",
+        "Ratio → local slope"
+      ],
+      "caption": "Shrink the input increment to distinguish the derivative from an average slope over a long interval."
+    },
+    "plain": "A derivative describes how sensitive an output is to a small input change. When there are several inputs, a partial derivative changes just one and holds the rest fixed."
+  },
+  "7": {
+    "analogy": "A loose book can slide in three directions and tilt in three independent ways. Holding it against a fixture removes independent motions.",
+    "boundary": "Count independent constraints, not how many times a restriction is written. Several contacts may impose redundant restrictions.",
+    "diagram": {
+      "kind": "branch",
+      "nodes": [
+        "Free rigid body",
+        "3 translations",
+        "3 rotations"
+      ],
+      "caption": "A free rigid body in 3D has six configuration degrees of freedom. Joints constrain permitted relative motion."
+    },
+    "plain": "Degrees of freedom count the independent ways a body can be configured. A joint removes some possible motions while allowing others; repeated versions of the same restriction do not remove extra freedom."
+  },
+  "8": {
+    "analogy": "To park a car you must specify both where it is and which way it faces. A parking spot alone does not determine its orientation.",
+    "boundary": "A robot pose describes a frame; a complex robot also needs joint configuration to identify its internal posture.",
+    "diagram": {
+      "kind": "branch",
+      "nodes": [
+        "Pose of a frame",
+        "Position",
+        "Orientation"
+      ],
+      "caption": "Position locates the frame origin. Orientation specifies the directions of its axes relative to a reference."
+    },
+    "plain": "Position answers where a frame is. Orientation answers which way it faces. Pose includes both, so two tools at the same point can still have different poses."
+  },
+  "9": {
+    "analogy": "Two people describe the same object using “in front of me.” If they face different directions, their coordinates differ even though the object has not moved.",
+    "boundary": "Local coordinates are measurements in a frame, not an additional physical displacement.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Local coordinates",
+        "Rotate + translate",
+        "World coordinates"
+      ],
+      "caption": "Transform the local vector using the frame orientation, then add the world position of the local origin."
+    },
+    "plain": "A local frame is a measuring grid attached to something. To describe its measurements in the world grid, account for both how it is turned and where its origin is."
+  },
+  "10": {
+    "analogy": "Turn a transparent sheet with perpendicular grid lines. The grid changes direction while distances and right angles remain intact.",
+    "boundary": "A proper 3D rotation also preserves handedness; a mirror reflection does not.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Orthonormal axes",
+        "Apply rotation R",
+        "Rotated axes"
+      ],
+      "caption": "A proper rotation satisfies RᵀR=I and det R=+1. Its inverse is its transpose."
+    },
+    "plain": "A rotation matrix records where the three coordinate axes point after a turn. It changes direction while keeping lengths, angles and handedness intact."
+  },
+  "11": {
+    "analogy": "Turning a phone face up and then toward you gives a different result from doing those turns in the opposite order.",
+    "boundary": "An Euler convention must specify the axes, order and whether the axes are fixed or moving.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "First axis turn",
+        "Second axis turn",
+        "Third axis turn"
+      ],
+      "caption": "Rotations about different axes generally do not commute. State the convention before multiplying matrices."
+    },
+    "plain": "Euler angles describe orientation as a sequence of turns. You must specify which axes turn and in what order; the numbers alone are not a complete orientation convention."
+  },
+  "12": {
+    "analogy": "A globe spins around a rod through its centre. The rod gives an axis and the amount of spin gives an angle.",
+    "boundary": "Axis-angle representations are not globally unique, especially at zero rotation and half turns.",
+    "diagram": {
+      "kind": "branch",
+      "nodes": [
+        "One rotation",
+        "Unit axis â",
+        "Angle θ"
+      ],
+      "caption": "The unit axis gives the right-hand-rule direction. The angle specifies the turn about that axis."
+    },
+    "plain": "Axis-angle describes a rotation with a direction to spin around and an amount to turn. It is a compact description, but the same orientation can have more than one such description."
+  },
+  "13": {
+    "analogy": "Several map formats can describe the same place. Likewise, a rotation matrix and a unit quaternion can describe the same physical orientation.",
+    "boundary": "A quaternion is not a position vector, and q and −q represent the same rotation. Normalization matters.",
+    "diagram": {
+      "kind": "branch",
+      "nodes": [
+        "One orientation",
+        "Rotation matrix",
+        "Unit quaternion ±q"
+      ],
+      "caption": "Unit quaternions represent rotations without Euler-angle gimbal lock, but retain a two-to-one representation."
+    },
+    "plain": "A unit quaternion is another way to record orientation. It avoids the loss of an Euler-angle coordinate direction, but it must stay normalized and two opposite quaternions describe the same rotation."
+  },
+  "14": {
+    "analogy": "A shipping label needs both an address change and a facing instruction. A homogeneous transform bundles those two instructions into one operation.",
+    "boundary": "The extra homogeneous coordinate distinguishes a point from a direction; translation should not move a free direction vector.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Point [x,y,z,1]",
+        "Transform [R p; 0 1]",
+        "Rotated + shifted point"
+      ],
+      "caption": "The top-left block rotates; the last column translates points. Directions use a final coordinate of zero."
+    },
+    "plain": "A homogeneous transform packages a turn and a shift together. It lets you move a point from one frame description to another using one consistent operation."
+  },
+  "15": {
+    "analogy": "A desk lamp has rigid arms and hinges. Each hinge permits a particular relative motion, and the links carry that motion to the shade.",
+    "boundary": "A revolute joint turns; a prismatic joint slides. A robot joint model may omit flexibility and backlash.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Base",
+        "Joint + link",
+        "Tool frame"
+      ],
+      "caption": "A serial robot is a chain of links and joints. Joint types determine the configuration coordinates."
+    },
+    "plain": "Links are the robot’s connected bodies. Joints specify which movements are allowed between them. Motion at an early joint carries the bodies farther along the chain with it."
+  },
+  "16": {
+    "analogy": "A combination lock has dial settings; a crane hook has a position in the room. The settings and the resulting location belong to different spaces.",
+    "boundary": "Different joint settings can reach the same tool position. Workspace also depends on limits and obstacles.",
+    "diagram": {
+      "kind": "branch",
+      "nodes": [
+        "Joint configuration q",
+        "Tool position x",
+        "Other q may reach x"
+      ],
+      "caption": "Forward kinematics maps configuration space into workspace; the map need not be one-to-one."
+    },
+    "plain": "Configuration space describes the robot’s joint settings. Workspace describes the places its tool can reach. Several configurations can put the tool in the same place."
+  },
+  "17": {
+    "analogy": "A route can be described as a sequence of small turns and translations between signposts. DH parameters standardize those signposts for a robot chain.",
+    "boundary": "A DH frame is a modelling choice, not necessarily a physical marker on the robot.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Choose DH frames",
+        "Four local parameters",
+        "Multiply link transforms"
+      ],
+      "caption": "Standard DH uses an ordered rotation/translation sequence. Frame assignment and convention determine the transform."
+    },
+    "plain": "DH parameters give a repeatable way to attach frames to a robot and describe the steps between neighbouring frames. Composing those steps locates the tool relative to the base."
+  },
+  "18": {
+    "analogy": "Two address systems can locate the same building while organizing street numbers differently. Modified and standard DH encode the same mechanism with different frame rules.",
+    "boundary": "Parameter tables cannot be copied between conventions without re-deriving their frame transforms.",
+    "diagram": {
+      "kind": "branch",
+      "nodes": [
+        "One mechanism",
+        "Standard DH frames",
+        "Modified DH frames"
+      ],
+      "caption": "The frame assignment and transform order change with the convention; verify both against the actual joint axes."
+    },
+    "plain": "Modified DH is an alternative frame-assignment convention. It can model the same robot, but its parameters and operation order must be interpreted using its own rules."
+  },
+  "19": {
+    "analogy": "Your upper arm turns at the shoulder; your forearm then turns relative to your upper arm. The forearm inherits the shoulder turn.",
+    "boundary": "An ideal 2R arm is planar and rigid; it omits wrist motion, compliance and joint limits.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Shoulder angle q₁",
+        "World forearm q₁+q₂",
+        "Add link projections"
+      ],
+      "caption": "Link two points at q₁+q₂ in the world. Add the two world-frame displacement vectors to locate the tool."
+    },
+    "plain": "The first link turns with the shoulder. The second turns with both the shoulder and elbow. Add the two link displacements in the same world frame to locate the tool."
+  },
+  "20": {
+    "analogy": "A sequence of door hinges moves everything attached beyond each hinge. Describing each hinge axis in a common frame lets you assemble the complete motion.",
+    "boundary": "A screw axis can include translation as well as rotation; a six-axis robot is not simply six planar angles.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Home pose M",
+        "Ordered screw motions",
+        "Tool pose T(q)"
+      ],
+      "caption": "Product of exponentials composes joint screw motions with the reference home pose; motion order is essential."
+    },
+    "plain": "Product of exponentials builds the tool pose from the motion generated by each joint axis and the robot’s reference pose. Every motion must be composed in the stated order."
+  },
+  "21": {
+    "analogy": "Touch the same spot on a table with your elbow bent one way and then the other. The fingertip target stays fixed while the arm posture changes.",
+    "boundary": "Some targets are unreachable, some have multiple solutions, and singular cases can merge or admit families of solutions.",
+    "diagram": {
+      "kind": "branch",
+      "nodes": [
+        "One reachable target",
+        "Elbow-up solution",
+        "Elbow-down solution"
+      ],
+      "caption": "Inverse kinematics asks which joint configurations produce a desired tool pose. Check reachability before solving."
+    },
+    "plain": "Inverse kinematics works backwards from a desired tool position or pose to joint settings. A target may have several solutions or none; each candidate should be checked by running forward kinematics."
+  },
+  "22": {
+    "analogy": "Two roads may reach a destination, but one may be closed. A mathematical IK branch is only a candidate until the robot limits are checked.",
+    "boundary": "A branch inside joint limits may still collide with an obstacle or require an unsafe path to reach it.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "IK candidates",
+        "Reject invalid branches",
+        "Choose feasible posture"
+      ],
+      "caption": "Filter candidates by limits and collisions; choose among the survivors using a stated objective such as distance from the current posture."
+    },
+    "plain": "Finding a mathematical solution is only the first step. Discard postures that break joint limits or collide, then choose a useful solution among the remaining possibilities."
+  },
+  "23": {
+    "analogy": "Two conveyor belts can feed one package: their input speeds combine into an output speed. Robot joint rates likewise combine to move a tool.",
+    "boundary": "The mapping depends on posture; the same joint rates need not produce the same tool velocity everywhere.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Joint rates q̇",
+        "Posture-dependent J(q)",
+        "Tool velocity v"
+      ],
+      "caption": "Joint rates and Cartesian velocities have different units and dimensions. J maps one to the other locally."
+    },
+    "plain": "Joint velocities describe how fast the joints turn or slide. Cartesian velocity describes how the tool moves through space. The robot’s posture determines how the two are related."
+  },
+  "24": {
+    "analogy": "Each musician contributes a separate sound to a chord. Each Jacobian column contributes the tool velocity caused by one joint moving alone.",
+    "boundary": "The columns combine instantaneous velocities, not arbitrary finite tool displacements.",
+    "diagram": {
+      "kind": "branch",
+      "nodes": [
+        "Jacobian columns",
+        "Joint 1 contribution",
+        "Joint 2 contribution"
+      ],
+      "caption": "Multiply each column by its joint rate and sum the contributions to obtain tool velocity."
+    },
+    "plain": "The Jacobian collects the tool-motion contribution of each joint. Scale those contributions by the actual joint speeds and add them to find the tool’s instantaneous velocity."
+  },
+  "25": {
+    "analogy": "A direction on Earth can be expressed with compass bearings or Cartesian components. Their rates use different coordinate descriptions too.",
+    "boundary": "Euler-angle rates are not the same vector as angular velocity; their conversion can become singular.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Joint rates",
+        "Geometric twist",
+        "Pose-coordinate rates"
+      ],
+      "caption": "An analytical Jacobian differentiates chosen pose coordinates. A geometric Jacobian maps to linear and angular velocity."
+    },
+    "plain": "The same physical rotation can be described using different coordinates. Rates of those coordinates are not automatically the same as physical angular velocity; a conversion is needed."
+  },
+  "26": {
+    "analogy": "To estimate a hill slope, measure height slightly before and after your position. A centred difference balances the two sides.",
+    "boundary": "A very large step has truncation error; a very small step can amplify floating-point cancellation.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "q−h and q+h",
+        "Two FK evaluations",
+        "Central difference"
+      ],
+      "caption": "Perturb one joint at a time, hold the others fixed and compare the finite-difference column with the analytical Jacobian."
+    },
+    "plain": "You can check a predicted sensitivity by making a small change and measuring the output difference. Change only one joint at a time, and compare both sides of the starting value."
+  },
+  "27": {
+    "analogy": "Two people pushing in the same direction cannot create a sideways push by changing how hard they push. Aligned Jacobian columns similarly lose a velocity direction.",
+    "boundary": "A singular arm may still move in other directions; rank loss does not mean every motion stops.",
+    "diagram": {
+      "kind": "branch",
+      "nodes": [
+        "Collinear columns",
+        "Allowed velocity span",
+        "Missing direction"
+      ],
+      "caption": "At a position singularity the Jacobian loses rank. Near it, inverse-velocity commands become sensitive and may demand large rates."
+    },
+    "plain": "At a singularity, the joints can no longer create every tool-velocity direction that was available nearby. Some motion remains, but trying to recover the missing direction can demand very large joint speeds."
+  },
+  "28": {
+    "analogy": "If a shower is too cold, you make a small adjustment, check the result and adjust again. Newton IK replaces guesswork with a local slope-based correction.",
+    "boundary": "The local model can fail far from the target or near singularities; convergence is not guaranteed.",
+    "diagram": {
+      "kind": "loop",
+      "nodes": [
+        "Current guess q",
+        "Pose residual",
+        "Jacobian correction"
+      ],
+      "caption": "Recompute FK and the Jacobian after each update. Use the target-minus-current residual consistently and stop on tolerance or iteration limits."
+    },
+    "plain": "Numerical inverse kinematics starts with a guess, measures the tool error, and uses a local motion model to improve the guess. Repeat cautiously and stop if progress or safety limits fail."
+  },
+  "29": {
+    "analogy": "A shaky zoom lens magnifies tiny hand movements. Damping reduces how much near-singular inverse kinematics magnifies small target errors.",
+    "boundary": "Damping trades exact task tracking for bounded joint rates; it does not make an unreachable target reachable.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Task error or velocity",
+        "Damped inverse",
+        "Bounded joint update"
+      ],
+      "caption": "Small singular values cause large inverse gains. Damped least squares limits those gains with a positive regularization term."
+    },
+    "plain": "The pseudoinverse provides a useful joint update even when ordinary inversion is unavailable. Damping makes that update less extreme near sensitive configurations, while accepting some remaining task error."
+  },
+  "30": {
+    "analogy": "A road map tells you where to drive; a timetable tells you when to be at each point. A path and a trajectory separate those two questions.",
+    "boundary": "Timing affects velocity and acceleration, so the same geometric path may be feasible at one speed and infeasible at another.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Geometric path q(s)",
+        "Time law s(t)",
+        "Trajectory q(s(t))"
+      ],
+      "caption": "A trajectory combines a path with a time parameterization. Derivatives depend on both."
+    },
+    "plain": "A path says where the robot goes. A trajectory also says when it reaches each point. Changing the timing changes its speeds and accelerations without necessarily changing its route."
+  },
+  "31": {
+    "analogy": "A train starts and stops without instantly jumping to full speed. A cubic interpolant can meet endpoint positions and velocities.",
+    "boundary": "A cubic satisfying four endpoint conditions does not generally also satisfy independently chosen endpoint accelerations.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Position + velocity ends",
+        "Four coefficients",
+        "Cubic q(t)"
+      ],
+      "caption": "Four independent boundary conditions determine the four coefficients of a cubic polynomial."
+    },
+    "plain": "A cubic curve can connect chosen starting and ending positions with chosen starting and ending speeds. The values between the ends still need to be checked."
+  },
+  "32": {
+    "analogy": "Carrying a full cup asks for gentle acceleration as well as gentle speed. A quintic trajectory can specify both at the endpoints.",
+    "boundary": "Endpoint smoothness alone does not guarantee actuator limits or collision avoidance throughout the motion.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Position, speed, acceleration",
+        "Six conditions",
+        "Quintic q(t)"
+      ],
+      "caption": "Six independent endpoint conditions determine six coefficients; inspect the entire trajectory for limits."
+    },
+    "plain": "A quintic curve can also match chosen starting and ending accelerations. That gives more control over how gently the motion begins and ends."
+  },
+  "33": {
+    "analogy": "Sliding a camera between two locations and turning it between two views are separate interpolation problems.",
+    "boundary": "Interpolating quaternion components directly need not preserve unit length or constant angular speed.",
+    "diagram": {
+      "kind": "branch",
+      "nodes": [
+        "Cartesian pose change",
+        "LERP position",
+        "SLERP orientation"
+      ],
+      "caption": "Interpolate translation and orientation with appropriate representations, then verify the resulting path and robot feasibility."
+    },
+    "plain": "Moving between two poses involves both changing location and changing facing direction. Use a position interpolation for the first and a rotation interpolation for the second."
+  },
+  "34": {
+    "analogy": "A car can fit in a parking space but still hit a wall on the way in. Valid endpoints do not prove a safe route.",
+    "boundary": "Robot collisions involve every link, not just the tool, and checking a few samples can miss a collision between samples.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Candidate motion",
+        "Limits + collision checks",
+        "Feasible motion"
+      ],
+      "caption": "Check configuration limits and full-robot collisions along the motion, with an appropriate continuous or conservative validation method."
+    },
+    "plain": "A feasible movement must fit the robot’s limits and keep every body clear of obstacles throughout the route. Two safe endpoints do not guarantee a safe movement between them."
+  },
+  "35": {
+    "analogy": "Playing a recording slowly keeps the sequence of notes but changes their timing. Slowing a robot path also changes its derivatives.",
+    "boundary": "Slowing reduces inertial demands but does not remove static gravity loads or fix a geometric collision.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Same geometric path",
+        "Stretch time by k",
+        "Speed ÷k; acceleration ÷k²"
+      ],
+      "caption": "Use the chain rule to validate velocity and acceleration after time scaling; geometry alone is insufficient."
+    },
+    "plain": "Taking more time along the same path usually reduces speed and acceleration demands. It does not change the geometric route or remove the effort needed to support weight."
+  },
+  "36": {
+    "analogy": "A door with its mass near the hinge is easier to swing than one with the same mass near the handle. Mass distribution matters.",
+    "boundary": "Rotational inertia depends on the chosen axis; total mass alone cannot determine it.",
+    "diagram": {
+      "kind": "branch",
+      "nodes": [
+        "Mass distribution",
+        "Centre of mass",
+        "Inertia about an axis"
+      ],
+      "caption": "The centre of mass summarizes first moments. Inertia weights mass by squared distance from the rotation axis."
+    },
+    "plain": "Mass tells you how much matter must be accelerated. The centre of mass summarizes where that mass balances. Rotational inertia also depends on how far the mass lies from the rotation axis."
+  },
+  "37": {
+    "analogy": "A long wrench makes a bolt easier to turn because the same force has a larger lever arm.",
+    "boundary": "Only the perpendicular component contributes to turning about the selected axis. Force magnitude alone does not determine torque.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Lever arm r + force F",
+        "Cross product r×F",
+        "Torque about an axis"
+      ],
+      "caption": "Torque depends on force, application point and axis direction. Use the right-hand rule for its sign."
+    },
+    "plain": "A force can create a turning effect when applied away from an axis. The force direction and its perpendicular distance from the axis both matter."
+  },
+  "38": {
+    "analogy": "A raised roller coaster stores energy; a moving one carries kinetic energy. Robot links exchange both as they move.",
+    "boundary": "Mechanical energy is conserved only under appropriate assumptions; motors, friction and damping exchange or dissipate energy.",
+    "diagram": {
+      "kind": "branch",
+      "nodes": [
+        "Mechanical energy",
+        "Kinetic from motion",
+        "Potential from position"
+      ],
+      "caption": "Kinetic energy depends on velocities and inertia. Gravitational potential depends on the chosen height reference."
+    },
+    "plain": "A moving link carries kinetic energy. A link raised against gravity stores potential energy. Motors and friction can add, remove or convert these forms of energy."
+  },
+  "39": {
+    "analogy": "Instead of listing every internal push in a mechanism, an energy ledger can summarize how motion and height change together.",
+    "boundary": "The ledger analogy is organizational: the Lagrangian is T−V, not a bank balance or conserved total energy.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Kinetic T, potential V",
+        "Lagrangian L=T−V",
+        "Euler–Lagrange equations"
+      ],
+      "caption": "Differentiate the energy expressions with respect to coordinates and rates to obtain joint equations of motion."
+    },
+    "plain": "Lagrangian dynamics builds motion equations from energy expressions. It accounts for how a robot’s shape and movement change its kinetic and potential energy."
+  },
+  "40": {
+    "analogy": "An assembly line passes motion information forward, then sends load requirements back from the final station.",
+    "boundary": "The recursion is vector mechanics with frame transforms, not simply adding scalar forces along a line.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Forward motion recursion",
+        "Tool / link loads",
+        "Backward force recursion"
+      ],
+      "caption": "Newton–Euler propagates velocities and accelerations outward, then forces and moments inward to compute joint effort."
+    },
+    "plain": "Recursive Newton–Euler first calculates how motion passes outward through the robot. It then works backward through the resulting loads to find the required joint efforts."
+  },
+  "41": {
+    "analogy": "You can ask how a shopping cart moves when you push it, or how hard you must push to obtain a chosen acceleration. These are opposite dynamics questions.",
+    "boundary": "Friction, contacts, actuator limits and model accuracy affect both answers.",
+    "diagram": {
+      "kind": "branch",
+      "nodes": [
+        "Robot dynamics model",
+        "Torque → acceleration",
+        "Acceleration → torque"
+      ],
+      "caption": "Forward dynamics solves for accelerations from forces; inverse dynamics computes forces for a specified motion."
+    },
+    "plain": "Forward dynamics predicts acceleration when forces are known. Inverse dynamics predicts the forces needed when the desired motion is known. Both depend on the robot model."
+  },
+  "42": {
+    "analogy": "A toaster running on a timer ignores how brown the bread actually becomes. A thermostat checks temperature and adjusts its output.",
+    "boundary": "Feedback can still be unstable or inaccurate; measurement alone does not guarantee good control.",
+    "diagram": {
+      "kind": "loop",
+      "nodes": [
+        "Desired state",
+        "Control + plant",
+        "Measured state"
+      ],
+      "caption": "Closed-loop control compares measurements with the target and uses the error to influence actuation."
+    },
+    "plain": "An open-loop controller acts without checking the result. A closed-loop controller measures what happened and adjusts its command based on the remaining error."
+  },
+  "43": {
+    "analogy": "Steering back toward a lane uses present offset, accumulated drift and how quickly the offset is changing. PID separates those three signals.",
+    "boundary": "Derivative action is sensitive to noise, and integral action can wind up when actuators saturate.",
+    "diagram": {
+      "kind": "branch",
+      "nodes": [
+        "Tracking error",
+        "P: now; I: accumulated",
+        "D: rate of change"
+      ],
+      "caption": "PID combines proportional, integral and derivative terms. Tune gains with sampling, noise and actuator limits in mind."
+    },
+    "plain": "Proportional control responds to the current error. Integral control responds to accumulated error. Derivative control responds to how quickly the error changes; each has different benefits and limitations."
+  },
+  "44": {
+    "analogy": "Holding a bag requires effort even while standing still. Predicting that steady load lets a controller reserve feedback for the remaining error.",
+    "boundary": "Model-based compensation is only as accurate as its parameters; a feedback loop is still needed.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Desired motion + model",
+        "Predicted torque",
+        "Feedback correction"
+      ],
+      "caption": "Gravity compensation cancels a modelled gravity term; computed torque also uses inertia and velocity-dependent terms."
+    },
+    "plain": "A model can predict some of the effort needed to support and move the robot. Adding that prediction to feedback reduces the correction left for the controller to make."
+  },
+  "45": {
+    "analogy": "A person gives an instruction, muscles provide effort and senses report what happened. Robot control likewise needs a command-to-actuator-to-sensor chain.",
+    "boundary": "A sensor estimate can be delayed or noisy; a motor command is not a guarantee that the joint achieved it.",
+    "diagram": {
+      "kind": "loop",
+      "nodes": [
+        "Controller command",
+        "Drive + actuator",
+        "Sensor feedback"
+      ],
+      "caption": "Distinguish planning rates, control-loop rates, actuator interfaces, encoder units and measured state."
+    },
+    "plain": "A controller calculates a command, a drive and motor produce effort, and sensors report the resulting motion. Delays, noise and incorrect units anywhere in this chain affect control."
+  },
+  "46": {
+    "analogy": "A radio broadcast, a phone request and a parcel delivery with tracking are different communication patterns. ROS topics, services and actions serve similarly different needs.",
+    "boundary": "The analogy does not specify delivery guarantees or timing; those depend on ROS configuration and interfaces.",
+    "diagram": {
+      "kind": "branch",
+      "nodes": [
+        "ROS communication",
+        "Topic: streaming data",
+        "Service / action: request or goal"
+      ],
+      "caption": "Topics publish streams; services return responses to requests; actions support longer goals with feedback and cancellation."
+    },
+    "plain": "ROS nodes are cooperating programs. Topics carry ongoing messages, services handle requests and replies, and actions handle longer goals with progress feedback and cancellation."
+  },
+  "47": {
+    "analogy": "A theatre production needs the script, built props, a cast call and configuration notes. A robotics package likewise needs source, a build, launch orchestration and parameters.",
+    "boundary": "A launch file starts and configures processes; it does not itself implement every node or validate every parameter.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Package source",
+        "colcon build",
+        "Launch + YAML parameters"
+      ],
+      "caption": "Packages organize code and resources; colcon builds the workspace; launch files start nodes with configured parameters."
+    },
+    "plain": "A package organizes robot software and resources. A workspace build prepares them to run. Launch files start the required programs, while parameter files provide their settings."
+  },
+  "48": {
+    "analogy": "A family tree records relationships; a robot model records which link connects to which joint. Coordinate transforms then locate relatives in a common reference.",
+    "boundary": "A robot model is not the same as live measured state, and RViz visualizes rather than simulates full physical dynamics.",
+    "diagram": {
+      "kind": "branch",
+      "nodes": [
+        "Robot description",
+        "Link / joint tree",
+        "TF frames + RViz view"
+      ],
+      "caption": "URDF describes structure; Xacro generates reusable descriptions; TF2 tracks frame transforms; RViz displays model and state."
+    },
+    "plain": "The robot description specifies its connected links and joints. Transform data tells you how frames are related over time. A visualizer displays those descriptions and states."
+  },
+  "49": {
+    "analogy": "A flight simulator, an autopilot interface and a route planner cooperate but solve different problems. Gazebo, ros2_control and MoveIt also have distinct responsibilities.",
+    "boundary": "A plausible simulation is not proof of physical-robot safety or model fidelity.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "MoveIt motion plan",
+        "ros2_control execution",
+        "Gazebo simulated plant"
+      ],
+      "caption": "Planning, controller interfaces and simulated physics must agree on joints, frames, limits and timing."
+    },
+    "plain": "A motion planner chooses a movement, controller interfaces carry it out, and a simulator models the resulting physical behaviour. These parts must agree on the robot’s names, frames and limits."
+  },
+  "50": {
+    "analogy": "An orchestra can rehearse each section perfectly yet fail when everyone plays together. A manipulation system needs both component tests and an end-to-end performance.",
+    "boundary": "One successful demonstration does not establish reliability; vary targets, disturbances and failure conditions.",
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        "Perception + target",
+        "Plan + control + execute",
+        "Verify outcome and diagnose"
+      ],
+      "caption": "Measure task success, pose error, constraint compliance and recovery across unfamiliar scenarios, not just a single scripted run."
+    },
+    "plain": "A complete manipulation task must connect target selection, planning, execution and verification. Test varied situations and explain failures instead of treating one successful demonstration as mastery."
+  }
+}

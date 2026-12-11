@@ -1,0 +1,454 @@
+Building the Robotics Control Stack
+
+Translating theoretical matrix mathematics into physical ROS 2 simulation and hardware control.
+
+Joint 4
+
+(Wrist 2)
+
+Joint 5
+(wrist 2)
+
+BS | = R02 Control Node: ur kinematies.py aD
+World Frame (W) E
+
+import relpy
+
+fron ur_kinenatics import UR_Kinenatics_Node
+Robot Base Frame (8)
+
+def main():
+relpy.init()
+x node = UR Kinematics Node()
+node.boot sequence()
+
+The Robotics Control Stack
+
+Fe Shoat Equations of motion
+Layer 5: Forces (Oynamics) we ET Migive Cada +o = }
+Cat yo es rere apa ‘ Sr coe Sn
+
+Layer 4: Pathing (Trajectories)
+Penringsnocth mtn ver tee rd pace
+
+a A roboticist's workflow is a
+
+dependency chain. You
+‘cannot apply physical forces
+
+r yaa pao md pay ey
+Layer 3: Optimization (Numerical Methods) 4=)"-|.-[%] 2B MOM Yow A cannot pana tajeton
+Managing voc and abacingrmovernt (Jacobian) a eet dan © 4 dane without calculating kinematics;
+
+kinematics without defining
+the environment.
+
+Fk .
+
+Tye Ay Aer
+% jb
+
+BT rated) *
+
+Layer 2: Geometry (Kinematics)
+
+Layer 1: Environment (Position & Orientation)
+Dering pel pace sing vectors ae ames
+
+Diagnostic: Methods of Orientation
+
+Mathematical Form | Intuitive Readability | Gimbal Lock Risk | Best Primary Use Case
+Rotation 3x3 Matrix Low ewile Frame expression &
+Matrices (9 Variables) (Highly computational) rotated vectors
+Euler Angles | 3 Variables Highest ERAGE Simple UI inputs &
+(eg. Z-Y-X) | (Roll, Pitch, Yaw) | (Human-readable) 9 basic rotation
+ns Angle (theta) Defining generic
+Axis-Angle | spout Vector (Kk) Moderate inom arbitrary rotations
+‘ 4D Number None ‘Smooth spherical
+@ricafes (Not human-readable) | mune
+
+(w+ xi + yj + zk)
+
+interpolation (SLERP)
+
+Warning: Gimbal Lock
+
+Occurs when two axes align,
+permanently losing one
+independent degree of
+freedom.
+Anatomy of the Transformation Matrix
+
+Riz R13} Px!
+
+R22 R23 |
+
+The Orientation Engine —>}
+(3x3 Rotation Matrix)
+
+H | |< The Position Engine
+
+H Py H (8x1 Translation Vector)
+
+i ' ‘Tracks physical XYZ distance
+from base to end-effector.
+
+Mathematical Padding = i Homogeneous Scale
+
+Allows clean vector multiplication.
+
+Maps a vector from Frame 0 to Frame n: Rotates first, then Translates.
+
+Denavit-Hartenberg (DH) Parameters
+
+Translating physical robot geometry into standard data structures.
+
+Geometric Illustration
+Zz
+
+theta
+(oint Angle)
+
+d-axis
+(Link Offset)
+
+Parameter Table
+Link a alpha d theta
+(Length) | (Twist) | (Offset) | (Angle)
+1 al |alphal) d1 | thetat
+2 a2 |alpha2] d2_ | theta2
+
+4S Convention Warning: Always verify if the
+system (ROS 2 vs MATLAB) relies on Standard DH
+(frame attachment at i+1) or Modified DH (Craig’s
+convention, attachment at i).
+
+The Kinematic Pipe
+
+ine
+
+Forward Kinematics (Deterministic)
+
+Input: Joint Angles
+
+[theta,, theta, ... theta,]
+
+Engine:
+Matrix Multiplication
+=> (Th x T?...)
+
+ae
+
+=|
+
+Output:
+Single End-Effector Pose
+
+we + Orientation)
+Fa
+
+x
+
+Given
+
+the joint angles, where is the tool?
+
+Given a target pose, how must the joints bend?
+
+Output: Multiple possible
+Joint Angle configurations
+
+[theta,, theta), ... theta,]
+(Solutions 1, 2, ... k)
+
+em
+
+Engine:
+Analytical Trigonometry /
+i Numerical Loops
+7x
+
+ke
+
+Input: Desired
+End-Effector Pose
+
+peo + Orientation]
+ex
+
+| Inverse Kinematics (Analytical Challenge) _———
+
+The Jacobian Matrix: The Velocity Gearbox
+r=Jx*q
+
+q (Joint Velocities) The Jacobian (J) & (Tool Velocities)
+
+J, (Linear Velocity Mapper): Maps
+rotation to physical XYZ positional speed.
+
+ue WO? HO
+ye Wr yo
+
+NS? > yD
+
+a> a> a>
+
+nF 69 59
+
+“_Z30 43 43
+
+J,, (Angular Velocity Mapper):
+Maps rotation to spatial orientation speed.
+
+Geometric Jacobian: Relies on physical Analytical Jacobian: Relies on partial derivatives
+cross-products of axis vectors. of the forward kinematics equations.
+
+Solving Complex IK: The Numerical Loop
+
+Applying Newton's Method to find joint angles when analytical trigonometry fails
+
+Update Angles:
+Move joints by
+[delta_q = J+ * epsilon.
+Return to Step 2.
+
+Invert Jacobian:
+Use Pseudo-inverse
+(J#) for non-square
+
+Start
+Initial Guess:
+ao
+
+¥:
+
+matrices
+
+Pt
+
+Evaluate Error:
+Compare current
+pose to target pose
+(error epsilon)
+
+y
+
+Check Tolerance:
+If error is near
+zero, EXIT LOOP.
+
+Yes
+
+Jacobian Slope
+(Derivative) \.
+
+Zero Error
+
+(Solution)
+
+|
+
+Error (epsilon)
+
+delta_q
+
+Calculate Jacobian:
+Find the tangent
+‘of movement
+
+New Guess
+
+Cos
+
+System Failure: Singularities
+
+When the mathematical abstraction breaks down in physical space.
+
+The Mathematics
+
+The Physical Reality
+
+det(J) = 0
+
+The determinant of the Jacobian Matrix is zero.
+
+Mathematically, the Inverse Kinematics calculation
+requires dividing by this determinant, resulting in
+infinite velocity commands.
+
+The columns in the matrix are linearly dependent.
+
+(Enc
+
+Physical joints align on the same plane, causing
+redundancy. Moving either aligned joint moves
+the tool in the exact same direction.
+
+The robot loses a degree of freedom (DOF) and
+gets physically stuck.
+
+Software Mitigation:
+
+Implement Damped Least Squares IK.
+‘Adds a small penalty term to the pseudo-inverse to prevent velocity spikes near singular positions.
+
+Motion Planning Paradigms
+
+Joint Space Trajectory
+
+Cartesian Space Trajectory
+
+Mechanism: Moves joint angles from start to final position.
+Mathematics: Utilizes Cubic or Quintic polynomials.
+
+‘Smooth Velocity Curve
+(ero StartEnd Acceleration)
+
+Velocity (v) -<
+
+Time (t) x
+
+Unpredictable Physical
+Tool Path
+
+Result: Guarantees smooth motor control (zero start/end
+acceleration), but the physical tool path is unpredictable.
+
+Mechanism: Moves the tool pose from start to final position,
+
+Mathematics: Utilizes LURP (Linear Interpolation) for XYZ
+and SLERP (Spherical Linear Interpolation) for Quaternions.
+
+‘Smooth Velocity Curve
+ero StarvEnd Acceleration)
+
+Velocity (v) <
+
+Time (t) x
+
+Zz
+gE Pose
+ye Predictable Straight
+
+Tool Path
+
+Result: Tool moves in a predictable straight line, but requires
+intense, continuous real-time Inverse Kinematics computing.
+
+Workspace Analysis
+
+Mapping the physical limitations of the robot's spatial reach.
+
+The Reachable Workspace “f The Dexterous Workspace
+
+The total volume of space the : The critical internal volume
+end-effector can reach in at 2 a where the end-effector can
+least ONE specific orientation reach a point from EVERY
+
+: possible orientation.
+
+Computational Methodology:
+Monte Carlo Sampling
+
+Computationally mapping these
+spatial boundaries by sweeping
+joint angles randomly through
+
+thousands of iterations to record
+all achievable end-effector points.
+
+Anatomy of the Equation of Motion
+
+Calculating the physical forces required to move mass.
+
+Physical Torque Inertia Matrix
+
+Mass distribution. Resists acceleration.
+Changes continuously based on the
+robot's current physical pose.
+
+The ultimate output: exact
+rotational force required at
+the physical motors.
+
+tau = M(q)*Gq + C(4; Qact)* dot + G(@)
+a cla A
+
+Gravity Vector Coriolis & Centrifugal Forces
+
+The static force required to Fictitious forces generated by
+hold the arm steady against the velocity of rotating joints
+Earth's gravity (peaks when moving relative to one another.
+
+the armis fully extended
+horizontally).
+
+Diagnostic: Dynamics Methodologies
+
+The Newton-Euler Method
+
+The Lagrangian Method
+
+Core Concept:
+Force and Torque Balance
+
+Process:
+
+Iterative physical calculation.
+
+An Outward Pass (base to tool)
+
+| calculates velocities/accelerations
+‘An Inward Pass (tool to base)
+calculates forces and joint torques.
+
+Advantage:
+| Highly conputationally efficient.
+
+| Best Use Case:
+The gold standard for real-time hardware control,
+| loops and sizing actuators.
+
+Core Concept:
+Energy Conservation
+
+%
+(L = Kinetic Energy - Potential Energy) 3]
+Process:
+Analytical mathematical calculation.
+Takes partial derivatives of the | al avy. .a6
+
+Lagrangian equation with respect © = aq ~ ay rS a,
+to joint angles and velocities
+
+Advantage:
+Yields elegant, closed-form equations exposing the
+exact M, C, and G matrices.
+
+Best Use Case:
+Ideal for similation modeling and designing advanced
+controllers (like gravity conpensation algorithms).
+
+The Complete Control Loop
+
+Master system architecture.
+
+i OS © 6 Es
+
+1. Target 2. Path 3. Kinematics 4. Dynamics bes
+Pose Planner Engine Engine e Fi
+
+Orientation SLERP Numerical Ik & Newton-Euler . ‘ |
+defined by generates a Jacobian algorithns
+Quaternions / Cartesian algorithms calculate oS |
+
+Matrices trajectory translate path to required Torques
+
+(Layer 1) (Layer 4) joint velocities factoring
+
+(Layer 2 & 3) pe exits ce A
+
+Execution.
+
+From pure theoretical matrices to applied physical forces. The stack is complete.
+

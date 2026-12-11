@@ -1,0 +1,358 @@
+Applied Robotics: From Theory
+to ROS 2 Simulation
+
+A Visual Masterclass in Kinematics,
+Dynamics, and Motion Control
+
+Bridging the Gap: The Anatomy of a Robot Move
+
+ABSTRACT MATH THEORY
+yr
+as|y 4
+2
+8 = (01,0250, Onl
+ap
+JO) = 35
+
+T= M(O)6 + C(0,6)6 + 9(0)
+
+Te =T8TP Ths
+
+LL single movement command down to physical execution.
+
+Orientation: Kinematics: Numerical Trajectories: Dynamics:
+Where arewe  Howdowe Methods: How do we move What physical
+in space? reach? Howdowe smoothly? forces drive us?
+(Qefning frames) (Mapping joints solve complex. (Mation planning) (Torque, Mass,
+tospace) ths? Gravity)
+
+(The Jacobian) |
+
+Most robotics literature stops at theory. We are tracking a
+
+PHYSICAL EXECUTION
+
+ros: ycas02mm 2108mm2 6755 mm)
+
+om jen par.)
+TORQUE {75212181729
+
+os. 0 020m 1.2108 26755)
+Fond i 8 Je? Ney J 121)
+
+ee
+Defining Space: Four Ways to Represent Orientation
+
+Method Format Best Use Case Core Limitation
+ees (aol, Bich vaw) | “roatingangies |_| (BOB; Order meters
+Quaternions | Gy 4 eu yt 2k) | interpolation (SLERP). | visualize physically
+
+Unless you have a super-brain, rely on matrices
+
+for physical interpretation, and Quaternions for
+smooth computational interpolation in ROS.
+
+1]
+
+The Gimbal Lock
+Zz
+
+The Problem: When a second joint hits 90°,
+
+two rotational axes align. The system locks
+and loses a degree of freedom
+
+The Quaternion Solution
+
+The Fix: Quaternions eliminate this by mapping
+3D rotation into 4D space. Using a double-cover
+property (q and -q represent the exact same
+rotation), they allow for SLERP, ensuring a
+smooth arc without discontinuities.
+
+Anatomy of a Pose: The Transformation Matrix (T)
+
+[Rar Raz Ras] [Px]
+[Ror Roe Ros] [Py]
+[R31 Rs2_ R33]) [Pz]
+
+Padding [0, 0, 0, 1]: Mathematical padding
+required for matrix multiplication logic.
+
+Translation Component (P):
+Describes physical
+distance offset (Px,
+
+Py, Pz).
+
+Rotation Component (R):
+
+Describes how the new
+
+frame is tilted (X, Y,Z
+axes).
+
+To hop from the base of the robot to the tool tip, sequentially multiply:
+T_O1 - T_12 - 1.23 = T.03
+
+The Robot’s Skeleton: Denavit-Hartenberg (DH) Parameters
+
+Modified DH parameters attach the reference
+frame directly to the joint (i), mapping serial
+links using 4 rules:
+
+a (Link Length): Distance offset along X-axis.
+a (Link Twist): Angle twist about X-axis.
+
+d (Link Offset): Distance offset along Z-axis.
+6 (Joint Angle): Angle about Z-axis.
+
+(Only variable for revolute joints).
+
+i a a d 8
+
+Parallel manipulators need not apply. DH
+parameters are strictly for serial-link robots.
+
+The Kinematics Loop: Forward vs. Inverse
+
+Plug in joint angles, multiply
+matrices, find exactly where
+the tool tip is.
+
+Forward Kinematics
+(The Direct Math)
+
+Tool Posey
+
+[Ton] a
+
+Joint Angles
+(Cheep)
+
+Inverse Kinematics
+
+(The Hard Problem)
+
+You know the target tool pose,
+but what angles do the motors need to reach it?
+
+" Analytical: Solvable with geometry for simple robots. |
+
+\2 Numerical: Required for complex 6-DOF robots.
+
+i
+The Velocity Bridge: Deconstructing the Jacobian Matrix
+
+The Jacobian (J) maps joint velocities to Cartesian velocities of the tool end.
+
+Linear Velocity (J,):
+
+Maps how fast joints push the
+tool through XYZ space.
+
+Note: All zeros = joint only spins.
+
+Angular Velocity (J,,):
+Maps how fast joints tilt
+and rotate the tool.
+
+Uz
+
+Solving Complex IK: Newton's Method
+
+Numerical approximation minimizes Pose Error—the distance between current and target pose.
+
+Pose Error
+Function
+
+Tangent Iteration
+(Magenta)
+
+1. Calculate Pose Error
+
+2. Compute Jacobian (J)
+
+v
+
+3. Apply Pseudo-Inverse (J*)
+
+SRERREGHRS ARRERESE:
+
+4, Update Angles
+iva = Qe = J* error)
+
+5, Repeat until error ~ 0
+
+Add Damped Least Squares to the Pseudo-Inverse to
+prevent violent infinite velocities near singularitie:
+
+Motion Planning: Guaranteeing Smooth Trajectories
+The goal of trajectory planning is to eliminate sudden acceleration spikes that damage motors.
+
+Position
+
+Start:
+Zero Velocity
+
+End: Zero Velocity
+
+Final Position
+
+Joint Space (Polynomials): Cubic or Quintic
+
+polynomials guarantee zero initial/final
+velocity and acceleration.
+
+q(t) = a, + at + a,t? + a,t? (Cubic)
+* q(t) = a, + a,t + a,t? + at? + at + at? (Quintic)
+
+Velocity
+
+[Zero initial &
+Final Velocity
+
+Peak
+Velocity
+
+Time
+
+Cartesian Space (Linear Interpolation):
+LERP for XYZ translation and SLERP for
+
+Quaternions draws a perfectly straight line.
+
+| P(t) = P_start +t * (Pend - P_start) (LERP) |
+* qslerp(t) = q_start * (1-t) + q_end * t (SLERP)
+
+‘More complex spherical interpolation)
+
+The Boundaries of Motion: Workspaces & Singularities
+
+Workspaces Singularities
+
+a Locked State
+
+Workspace Constraints: Reachable (every point Singularities (The Danger Zone): Occurs when
+the tool can physically touch) vs. Dextrous joints align or fully extend, losing a degree
+(can touch from every possible orientation). of freedom. Triggers when determinant of the
+
+Jacobian equals zero.
+
+a
+
+aaoza
+
+noun
+
+Dynamics: Why Motion Requires Force
+
+Kinematics only cares about geometry. Dynamics introduces Mass, Inertia, and Gravity.
+Required to size physical actuators and program gravity compensation.
+
+= M(q)q” + C(q,q’)q' + G(q)
+
+Required Motor Torque
+
+Mass / Inertia Matrix
+Coriolis / Centrifugal Forces
+Gravity Vector
+
+4Z
+
+Calculating Torque: The Newton-Euler Method
+
+A highly efficient, recursive algorithmic approach perfect for simulation code.
+
+1, The Outward Iteration (Base -> Tip):
+Start with gravity at the base. Propagate
+angular/linear velocities and accelerations outward.
+
+2. The Inward Iteration (Tip -> Base):
+Start with external forces at the tool end. Propagate
+net forces and torques backward to calculate exact
+motor requirements.
+
+|
+An Alternative Approach: Lagrangian Dynamics |
+
+Instead of calculating physical forces joint-by-
+joint, the Lagrangian method looks at the
+\ energy balance of the entire system.
+
+Potential
+Energy
+
+(Gravity) L = K - V (Kinetic - Potential)
+
+Kinetic
+Energy
+J (wotion) \
+
+Take partial derivatives of L with respect to
+joint velocities and positions to directly extract
+M, C, and G matrices.
+
+Lagrangian: Closed-form
+equations, elegant, ideal for
+block-diagram controller design.
+
+Newton-Euler: Recursive, fast,
+ideal for C++/Python backend.
+
+The Complete Roboticist’s Loop
+
+1. Goal: Define Cartesian target (Part 1)
+
+2. Path: Generate trajectory via
+LERP/SLERP (Part 4)
+Interpolate between start and target
+Points for linear and angular motion.
+Pt) = Parare + t*(Pearee ~ Pata)
+Ut) = SLERPCGstrer Seargets €)
+
+Establish desired postion and orientation
+ofthe end-effector in 3D space
+
+es 9» 2
+
+Rerya = [roll, pltch, yau]
+
+6. Action: Send to ROS 2
+controllers. The robot moves.
+
+Execute caleulated commands to
+actuate the physical or simulated robot
+os2 topic pub
+
+{fotnt trajectory controller /jotnt_
+trajectory
+
+{ 3. Mapping: Convert to Joint
+via IK & Jacobian (Part 2 & 3)
+Calculate joint anges and velocities
+from Cartesian space inputs.
+8 = TKCPeaets Rea)
+
+Yyeits =
+te ection
+
+{ 4. smoothness: Apply Quintic
+| Polynomials for safety (Part 4)
+
+Create smooth position, velocity, and
+acceleration profiles.
+
+(1) = 0g + ayt + apt? + ast? +aytt +ast®
+
+5, Power: Calculate joint torques
+(9) via Newton-Euler (Part 5)
+
+Determine required torques accounting
+for dynamics and gravity
+
+T= M(O)6 +6(0,6)6 + 9(0)
+
+Mastery is not just understanding the isolated math—itis writing
+tthe code that connects these systems seamlessly in simulation.
+

@@ -1,0 +1,103 @@
+{
+  "videos": [
+    {
+      "id": "corke-python-toolbox",
+      "title": "Robotics Toolbox for Python",
+      "chapter": "Python tools",
+      "publisher": "Peter Corke and Jesse Haviland",
+      "kind": "video",
+      "videoId": "i7OvwbC3teI",
+      "youtubeUrl": "https://www.youtube.com/watch?v=i7OvwbC3teI",
+      "sourceUrl": "https://www.youtube.com/watch?v=i7OvwbC3teI",
+      "transcriptAvailable": false,
+      "transcriptUrl": null,
+      "verification": "Title and publisher verified from YouTube search metadata; playback not checked.",
+      "note": "Recorded in 2021. Package interfaces may differ from current releases."
+    },
+    {
+      "id": "picknik-moveit-1",
+      "title": "MoveIt 2 — Episode 1: Getting Started",
+      "chapter": "MoveIt 2 · historical Foxy series",
+      "publisher": "PickNik Robotics",
+      "kind": "video",
+      "videoId": "TZhZpXW_sLI",
+      "youtubeUrl": "https://www.youtube.com/watch?v=TZhZpXW_sLI",
+      "sourceUrl": "https://picknik.ai/video-posts/Getting_Started_With_MoveIt_2_YouTube_Series_episode_1.html",
+      "transcriptAvailable": false,
+      "transcriptUrl": null,
+      "verification": "Embed discovered on official publisher page; playback not checked.",
+      "note": "Historical ROS 2 Foxy tutorial (2021). Use current Jazzy documentation for installation and API details."
+    },
+    {
+      "id": "picknik-moveit-2",
+      "title": "MoveIt 2 — Episode 2: Getting Started, Part 2",
+      "chapter": "MoveIt 2 · historical Foxy series",
+      "publisher": "PickNik Robotics",
+      "kind": "video",
+      "videoId": "1I4JMXubee0",
+      "youtubeUrl": "https://www.youtube.com/watch?v=1I4JMXubee0",
+      "sourceUrl": "https://picknik.ai/video-posts/Getting_Started_With_MoveIt_2_YouTube_Series_episode_2.html",
+      "transcriptAvailable": false,
+      "transcriptUrl": null,
+      "verification": "Embed discovered on official publisher page; playback not checked.",
+      "note": "Historical ROS 2 Foxy tutorial (2021). Use current Jazzy documentation for installation and API details."
+    },
+    {
+      "id": "picknik-moveit-3",
+      "title": "MoveIt 2 — Episode 3: Reviewing the installation instructions",
+      "chapter": "MoveIt 2 · historical Foxy series",
+      "publisher": "PickNik Robotics",
+      "kind": "video",
+      "videoId": "qrcQn3-rvUE",
+      "youtubeUrl": "https://www.youtube.com/watch?v=qrcQn3-rvUE",
+      "sourceUrl": "https://picknik.ai/video-posts/Getting_Started_With_MoveIt_2_YouTube_Series_episode_3.html",
+      "transcriptAvailable": false,
+      "transcriptUrl": null,
+      "verification": "Embed discovered on official publisher page; playback not checked.",
+      "note": "Historical ROS 2 Foxy tutorial (2021). Use current Jazzy documentation for installation and API details."
+    },
+    {
+      "id": "picknik-moveit-4",
+      "title": "MoveIt 2 — Episode 4: Quickstart in RViz",
+      "chapter": "MoveIt 2 · historical Foxy series",
+      "publisher": "PickNik Robotics",
+      "kind": "video",
+      "videoId": "XjVfn0-0QiY",
+      "youtubeUrl": "https://www.youtube.com/watch?v=XjVfn0-0QiY",
+      "sourceUrl": "https://picknik.ai/video-posts/Getting_Started_With_MoveIt_2_YouTube_Series_episode_4.html",
+      "transcriptAvailable": false,
+      "transcriptUrl": null,
+      "verification": "Embed discovered on official publisher page; playback not checked.",
+      "note": "Historical ROS 2 Foxy tutorial (2021). Use current Jazzy documentation for installation and API details."
+    },
+    {
+      "id": "picknik-moveit-5",
+      "title": "MoveIt 2 — Episode 5: Getting started with MoveIt 2 on Foxy",
+      "chapter": "MoveIt 2 · historical Foxy series",
+      "publisher": "PickNik Robotics",
+      "kind": "video",
+      "videoId": "k85fH0snRm8",
+      "youtubeUrl": "https://www.youtube.com/watch?v=k85fH0snRm8",
+      "sourceUrl": "https://picknik.ai/video-posts/Getting_Started_With_MoveIt_2_YouTube_Series_episode_5.html",
+      "transcriptAvailable": false,
+      "transcriptUrl": null,
+      "verification": "Embed discovered on official publisher page; playback not checked.",
+      "note": "Historical ROS 2 Foxy tutorial (2021). Use current Jazzy documentation for installation and API details."
+    },
+    {
+      "id": "picknik-moveit-6",
+      "title": "MoveIt 2 — Episode 6: MoveIt 2 on Foxy with RViz",
+      "chapter": "MoveIt 2 · historical Foxy series",
+      "publisher": "PickNik Robotics",
+      "kind": "video",
+      "videoId": "kOGFvq9IriI",
+      "youtubeUrl": "https://www.youtube.com/watch?v=kOGFvq9IriI",
+      "sourceUrl": "https://picknik.ai/video-posts/Getting_Started_With_MoveIt_2_YouTube_Series_episode_6.html",
+      "transcriptAvailable": false,
+      "transcriptUrl": null,
+      "verification": "Embed discovered on official publisher page; playback not checked.",
+      "note": "Historical ROS 2 Foxy tutorial (2021). Use current Jazzy documentation for installation and API details."
+    }
+  ],
+  "failures": []
+}

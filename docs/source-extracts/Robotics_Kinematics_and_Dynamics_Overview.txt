@@ -1,0 +1,92 @@
+Rotation & Transformation Matrices
+Express frame orientations and 3D pose
+translations. 7
+
+a ay RT|
+
+Euler Angles & Gimbal Lock
+Describes rotations but risks lasing degree
+of freedom.
+
+Quaternions & Slurp Interpolation
+Prevents singularities and enables smooth
+orientation sweeps.
+
+Low
+
+iH
+
+Smooth Sweep
+
+Robotics Kinematics & Dynamics:
+From Theory to ROS 2 Simulation
+
+PART 2: MANIPULATOR KINEMATICS
+
+© Denavit-Hartenberg Parameters © Forward Kinematics Computation © Analytical Inverse Kinematics
+Calculates exact joint angles for
+desired poses.
+
+z
+Il Z =
+9 mee rere y aS
+ren ma p x - lee
+yow Solver f{?
+
+Standardizes link frame assignments
+with four parameters.
+
+Maps joint angles to end-effector pose.
+
+DH Convention Comparison
+Property Standard DH Modified DH
+Frame Attachment Joint i+1 Joint i
+
+Distal Link Index i i
+
+Common Reference Spang /MATLAR Graig Textbook
+
+Joint & Cartesian Motion
+Generates smooth cuble and quintic polynomial trajectories.
+
+Geometric & Analytical Jacobians
+Maps joint velocities to end-effector linear-angular velocities.
+
+S—= Quiotic
+Time 30 30
+
+Jocobian J Singularity & Workspace Limits
+Identifies unreochability and lust degrees of freedom.
+
+Numerical Inverse Kinematics
+Iteratively solves inverse kinematics using Newton’s method
+
+| y fa
+Initial Forwerd Hinematics Error }
+Guess & Jocuhion Calculation
+Iteration
+Update Joints
+(Newtonk Method)
+
+Unreachable Zone
+
+Singularity Point —
+Solution <
+
+© Newton-Euler Recursive Method
+
+© Lagrangian Energy Formulation
+
+Computes joint torques via forward-
+backward spedul passes.
+
+Derives equations of motion using kinetic-
+potential differences.
+
+Kinetic Energy | os came Energy |
+(T) (Vv)
+
+“=p
+(M@4+C@,d4+s@ =")
+
+— @\ Gemini Notebook

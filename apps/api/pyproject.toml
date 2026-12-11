@@ -1,0 +1,8 @@
+[project]
+name = "academy-api"
+version = "0.1.0"
+requires-python = ">=3.11,<3.14"
+dependencies = ["fastapi>=0.115,<1", "uvicorn>=0.34,<1", "pydantic>=2.10,<3", "sqlalchemy>=2.0,<3", "alembic>=1.14,<2", "numpy>=2.2,<3", "scipy>=1.15,<2", "sympy>=1.13,<2", "spatialmath-python>=1.1,<2"]
+[project.optional-dependencies]
+test = ["pytest>=8,<10", "httpx>=0.28,<1", "hypothesis>=6,<7"]
+ai = ["google-adk", "litellm"]

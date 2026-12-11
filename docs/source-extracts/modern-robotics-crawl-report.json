@@ -1,0 +1,15 @@
+{
+  "sourceIndex": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/",
+  "crawledAt": "2026-12-09T22:51:29.093470-05:00",
+  "pagesDiscovered": 110,
+  "pagesChecked": 110,
+  "failures": [],
+  "recoveries": [
+    {
+      "sourceUrl": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/8-1-lagrangian-formulation-of-dynamics-part-2-of-2/",
+      "videoId": "BjD-pL819LA",
+      "reason": "Main page has no embed; link recovered from official Northwestern video wiki."
+    }
+  ],
+  "scope": "Public official lesson titles, chapters, embed IDs and transcript availability only. No full transcript bodies or video files included in the published catalogue. Temporary source HTML is cached outside tracked content."
+}

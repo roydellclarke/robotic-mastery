@@ -1,0 +1,40 @@
+Robotics Kinematics & Dynamics: Theory to ROS 2 Simulation
+
+Phase 1: Spatial Representation Phase 2: Analytical Kinematics Phase 3: Numerical Methods
+Express orientation and position using rotation matrices, Eular angles, axis- Define frame assignments with modified Denavit-Hartenberg (DH) Calculate geometric and finite-difference Jacobians to solve
+angle representations, 4D quoternions, and 4x4 homogeneous matrices. parameters to derive closed form forward and inverse kinematic inverse kinematics iteratively using Newton's method and
+solutions. pseudo-inverses.
+r i ntation i i a
+ye a of Core Spatial Representations Forward Kinematics ee @>,
+a aS Zi d en 6 i ag + @: Iterative solvor
+is [=] Rototion Matrix | _¢ Euler Angles @ aQuaternion Py = (Zon To Trin inefitn |S. 5 | —————> | a
+[= cae ia diye” Gy OBB IE, S. #9 8 convert row
+ol : oe O re)
+Qt way End-effector Joint angles
+ers Piovs | Yow \ K vaot = Fe oe 5s) target position target
+OF 30 Fitch
+00 0 m GT
+nf Cel Inverse Kinematics ROS 2 Simulation
+2<3 Metris 3-Vector (Vew-Pitch-Rall)  4-Vector (Sosler + Vector) eID 2 Bayan)?
+Direct vector projection Highly mtuitive visual Avolds giinbal lock and DAE sere)
+
+without singularities. interpretation. enables SLEBP interpolation Yr = U1 (Xt) + Cay +22) — 24(RY?
+
+a = {(8, — 2)y — 22)
+
+Phase 4: Trajectory Planning Phase 5: Manipulator Dynamics
+
+Interpolate smooth joint paths (cnbic/quintic) and Certesian trajectories Calculate exact joint torques via outward/inward Newton-Euler recursions
+(LERP/SLERP) while avoiding singularities and workspace boundaries. and kinetic/potential energy variations using Legrangian mechanics.
+it : Mass Newton-Euler recursive
+Zo |
+=
+2 . Cuble positon |
+
+Lagrangian formulation
+
+Volaoity prafile
+a o
+
+Quintic profile
+AN Gemini Notebook

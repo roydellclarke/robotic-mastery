@@ -1,0 +1,7 @@
+# Mathematical conventions
+Right-handed world, Z up; planar arm occupies XY with revolute axes +Z. Internal angles radians, lengths metres. Column vectors; T_WL maps local coordinates to world: p_W=R_WL p_L+t_WL. T=[[R,t],[0,0,0,1]]. Composition T_WB T_BL=T_WL. Inverse rotation is Rᵀ and translation -Rᵀt.
+Frame explorer uses fixed-axis roll/pitch/yaw: Rz(yaw) Ry(pitch) Rx(roll); this is Three Euler order ZYX at the boundary. Rendering maps (x,y,z) → (x,z,-y), a proper rotation, preserving handedness.
+2R FK: x=l1 cos(q1)+l2 cos(q1+q2), y=l1 sin(q1)+l2 sin(q1+q2), φ=q1+q2. Links positive. No collision, joint dynamics or out-of-plane motion.
+Planar geometric singularities occur at sin(q2)=0 for positive links. These differ from Euler representation singularities. Quaternion ordering and DH are not implemented: future APIs must declare xyzw vs wxyz and standard vs Craig modified DH explicitly.
+
+Spatial labs use `P_L=R_WLᵀ(P_W−p_WL)` and `P_W=R_WL P_L+p_WL`; the physical world point stays fixed when editing the measuring frame. Basis reflection is `A=R diag(−1,1,1)`, orthogonal with determinant −1, and is not a proper body rotation. Pose lab defines initial centre `c₀=P_reference+offset`. Centre-pivot rotation uses `c=c₀`; world-origin rotation uses `c=R c₀`. Body corners are always `c+R r_body`, preserving rigid dimensions. The displayed body transform uses the actual centre, not the initial offset. Normalized timeline u∈[0,1] adds πu/2 to base yaw over 8 seconds at playback speed 1. The renderer’s proper Z-up→Y-up rotation is unchanged.
