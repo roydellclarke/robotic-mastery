@@ -1,8 +1,24 @@
 "use client";
+import { loadCapstone, capstoneKey } from "../lib/jacobian-capstone";
+import { loadRetrieval, retrievalKey } from "../lib/spatial-retrieval";
 import dynamic from "next/dynamic";
 import { loadPortfolio } from "../lib/mastery";
 import CollapsibleControls from "../components/CollapsibleControls";
-import SpatialAcademy from "../components/spatial/SpatialAcademy";
+import {
+  loadAdvancedNotebook,
+  advancedStorageKey,
+} from "../lib/advanced-spatial";
+import SceneTutor, { ExperimentGuide } from "../components/SceneTutor";
+import { experimentGuidance } from "../lib/experiment-guides";
+import KnowledgeExplorer from "../components/KnowledgeExplorer";
+import { loadKnowledge, knowledgeKey, labLinks } from "../lib/knowledge";
+import EngineeringAcademy from "../components/engineering/EngineeringAcademy";
+import {
+  loadEngineeringBook,
+  engineeringEvidenceKey,
+} from "../lib/engineering-evidence";
+import SpatialLaboratories from "../components/spatial/SpatialLaboratories";
+import { loadTransformNotebook, transformStorageKey } from "../lib/transforms";
 import { loadSpatialNotebook, spatialStorageKey } from "../lib/spatial";
 import MasteryWorkshop from "../components/MasteryWorkshop";
 import VideoLibrary from "../components/VideoLibrary";
@@ -40,6 +56,7 @@ import {
   Compass,
   Maximize2,
   Film,
+  Lightbulb,
 } from "lucide-react";
 import katex from "katex";
 import {
@@ -82,6 +99,8 @@ const nav = [
   ["Mastery workshop", Target],
   ["Laboratories", FlaskConical],
   ["Spatial laboratories", Compass],
+  ["Mechanisms & Jacobians", Box],
+  ["Insights & connections", Lightbulb],
   ["Python exercises", Code2],
   ["Assessments", ClipboardCheck],
   ["My progress", ChartNoAxesCombined],
@@ -204,6 +223,14 @@ export default function Home() {
   }
   useEffect(() => {
     const search = new URLSearchParams(window.location.search);
+    if (search.get("view") === "knowledge") {
+      setPage("Insights & connections");
+      return;
+    }
+    if (search.get("view") === "engineering") {
+      setPage("Mechanisms & Jacobians");
+      return;
+    }
     if (search.get("view") === "spatial") {
       setPage("Spatial laboratories");
       return;
@@ -221,7 +248,11 @@ export default function Home() {
     const value = search.get("lesson");
     if (value && /^\d+$/.test(value)) {
       const id = Number(value);
-      if (id >= 1 && id <= 50) openLesson(id);
+      if (id >= 1 && id <= 50) {
+        openLesson(id);
+        if (location.hash === "#causal-experiment")
+          setPendingSection("causal-experiment");
+      }
     }
   }, []);
   function openVideos(id?: number) {
@@ -303,6 +334,20 @@ export default function Home() {
               version: 3,
               evidence,
               lessons: lessonRecords,
+              jacobianCapstone: loadCapstone(localStorage.getItem(capstoneKey)),
+              knowledge: loadKnowledge(localStorage.getItem(knowledgeKey)),
+              engineering: loadEngineeringBook(
+                localStorage.getItem(engineeringEvidenceKey),
+              ),
+              spatialRetrieval: loadRetrieval(
+                localStorage.getItem(retrievalKey),
+              ),
+              advancedSpatial: loadAdvancedNotebook(
+                localStorage.getItem(advancedStorageKey),
+              ),
+              transforms: loadTransformNotebook(
+                localStorage.getItem(transformStorageKey),
+              ),
               spatial: loadSpatialNotebook(
                 localStorage.getItem(spatialStorageKey),
               ),
@@ -494,9 +539,18 @@ export default function Home() {
                 <span>
                   {active.available
                     ? "Reading, practice and a matching 3D laboratory"
-                    : "Reading and practice available · Dedicated lab planned"}
+                    : labLinks(active.id).length
+                      ? "Reading, practice and linked topic-specific experiments"
+                      : "Reading, worked reasoning and independent practice"}
                 </span>
               </div>
+              {lessonView === "lab" && (
+                <ExperimentGuide
+                  guidance={experimentGuidance(
+                    mode === "frames" ? "legacy-frames" : "legacy-2r",
+                  )}
+                />
+              )}
               <div
                 className={`learning-grid ${lessonView === "materials" ? "outline-grid" : right ? "" : "hide-professor"}`}
               >
@@ -1205,6 +1259,23 @@ export default function Home() {
                       </div>
                     )}
                   </section>
+                  <SceneTutor
+                    context={{
+                      version: 1,
+                      labId: mode === "frames" ? "legacy-frames" : "legacy-2r",
+                      concept:
+                        mode === "frames"
+                          ? "Frame pose"
+                          : "Two-link forward kinematics",
+                      parameters: mode === "frames" ? frame : state,
+                      results: { position: result.tip, matrix: result.matrix },
+                      view: { camera: view, frames, workspace, playing },
+                      guidance: experimentGuidance(
+                        mode === "frames" ? "legacy-frames" : "legacy-2r",
+                      ),
+                      prediction,
+                    }}
+                  />
                   <div className="bottom-note">
                     <span>
                       <Check size={14} />
@@ -1219,8 +1290,12 @@ export default function Home() {
             </>
           ) : (
             <section className="other-view">
-              {page === "Spatial laboratories" ? (
-                <SpatialAcademy />
+              {page === "Insights & connections" ? (
+                <KnowledgeExplorer />
+              ) : page === "Mechanisms & Jacobians" ? (
+                <EngineeringAcademy />
+              ) : page === "Spatial laboratories" ? (
+                <SpatialLaboratories />
               ) : page === "Mastery workshop" ? (
                 <MasteryWorkshop />
               ) : page === "Overview" ? (
@@ -1427,16 +1502,29 @@ export default function Home() {
                     )}
                   </div>
                   <div className="panel evidence-table">
-                    <h3>Mastery dimensions · Not assessed</h3>
+                    <h3>Independent evidence by dimension</h3>
                     <p>
-                      Conceptual 20% · Spatial 15% · Derivation 20% ·
-                      Computation 20% · Troubleshooting 15% · Transfer &
-                      retention 10%
+                      Inspect concept, spatial, derivation, numerical,
+                      diagnosis, transfer, implementation and delayed-recall
+                      evidence separately.
                     </p>
                     <p>
-                      A 90% threshold plus independent essential skills is
-                      proposed. No mastery is awarded in this milestone.
+                      No overall mastery is inferred from reading or simulation
+                      interaction. Free-form explanations and drafts remain
+                      ungraded.
                     </p>
+                    <a
+                      className="outline-button"
+                      href="/?view=knowledge&tool=evidence"
+                    >
+                      Inspect competency evidence
+                    </a>
+                    <a
+                      className="outline-button"
+                      href="/?view=engineering&lab=j12"
+                    >
+                      Complete the independent Jacobian capstone
+                    </a>
                   </div>
                 </>
               ) : page === "Python exercises" ? (

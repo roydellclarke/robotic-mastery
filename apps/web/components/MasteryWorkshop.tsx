@@ -59,7 +59,15 @@ export default function MasteryWorkshop() {
     try {
       const saved = loadPortfolio(localStorage.getItem(storageKey));
       setP(saved);
-      setSource(saved.drafts.fk || starters.fk);
+      const requested = new URLSearchParams(location.search).get(
+        "skill",
+      ) as Skill;
+      const initialSkill = skills.includes(requested) ? requested : "fk";
+      setSkill(initialSkill);
+      setSource(
+        saved.drafts[initialSkill] ||
+          starters[initialSkill === "singularity" ? "jacobian" : initialSkill],
+      );
     } catch {}
     setLoaded(true);
     fetch("/api/code")

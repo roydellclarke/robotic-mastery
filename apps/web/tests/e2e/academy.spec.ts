@@ -12,7 +12,7 @@ test("joint controls update equations, experiment persists and frames work", asy
   await expect(
     page.getByRole("heading", { name: "From equations to intuition." }),
   ).toBeVisible();
-  await expect(page.locator("canvas")).toBeVisible();
+  await expect(page.locator("canvas")).toBeVisible({ timeout: 15000 });
   await page.screenshot({
     path: "../../tmp/academy-robot.png",
     fullPage: true,

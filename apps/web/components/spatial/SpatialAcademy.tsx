@@ -1,5 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
+import SceneTutor, { ExperimentGuide } from "../SceneTutor";
+import { experimentGuidance } from "../../lib/experiment-guides";
 import { useEffect, useState } from "react";
 import {
   evaluateSpatial,
@@ -342,6 +344,17 @@ export default function SpatialAcademy() {
       )}
       {stage === "Experiment" && (
         <>
+          <ExperimentGuide
+            guidance={experimentGuidance(lab)}
+            onSetup={() => {
+              setBase({
+                ...spatialInitial(),
+                yaw: Math.PI / 2,
+                pivot: lab === "pose" ? "world" : "centre",
+              });
+              timeline.reset();
+            }}
+          />
           <div className="spatial-intent">
             <span className="adept-letter">D · Diagram and intervention</span>
             <p>
@@ -789,6 +802,33 @@ export default function SpatialAcademy() {
             </article>
           </div>
         </>
+      )}
+      {stage === "Experiment" && (
+        <SceneTutor
+          context={{
+            version: 1,
+            labId: lab,
+            concept: lesson.title,
+            parameters: state,
+            results: {
+              local: model.local,
+              worldPoint: model.worldPoint,
+              centre: model.centre,
+              matrix: model.matrix,
+              determinant: model.determinant,
+              crossProduct: model.product,
+              roundTripError: model.roundTripError,
+            },
+            view: { ...view, timeline: timeline.time },
+            guidance: experimentGuidance(lab),
+            prediction,
+            recentMistakes: book.attempts
+              .filter((a) => a.lab === lab && !a.passed)
+              .slice(-3)
+              .map((a) => a.note),
+            explanation: (book.notes[lab] || "").slice(0, 2000),
+          }}
+        />
       )}
       {stage === "Worked derivation" && (
         <article>

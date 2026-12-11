@@ -5,10 +5,12 @@ export default function CollapsibleControls({
   expanded,
   onToggle,
   children,
+  kind = "3D",
 }: {
   expanded: boolean;
   onToggle: () => void;
   children: ReactNode;
+  kind?: string;
 }) {
   const id = useId();
   return (
@@ -20,7 +22,9 @@ export default function CollapsibleControls({
         aria-controls={id}
         onClick={onToggle}
       >
-        <span>{expanded ? "Hide 3D controls" : "Show 3D controls"}</span>
+        <span>
+          {expanded ? `Hide ${kind} controls` : `Show ${kind} controls`}
+        </span>
         <span aria-hidden="true">{expanded ? "▴" : "▾"}</span>
       </button>
       <div className="scene-control-panel" id={id} hidden={!expanded}>

@@ -1,5 +1,5 @@
 # AI agent specifications
-All nine specialist agents are PLANNED for Google ADK, with LiteLLM model adapters and individually configurable model IDs. Current UI/API is an explicitly deterministic mock.
+The original nine-specialist Google ADK / LiteLLM deployment remains PLANNED. The legacy Python tutor endpoint remains a deterministic mock. A separate implemented scene-aware professor now has a guarded server-side Kimi-compatible adapter and a question UI; see SCENE_TUTOR.md. It receives validated mathematical state and can suggest a predefined learner-clicked demonstration. Kimi was selected, but its local API key and model ID are still required for activation. Do not describe all nine agents as deployed.
 |Agent|Responsibility|
 |---|---|
 |Master orchestrator|Lesson context, prerequisites and selective routing|

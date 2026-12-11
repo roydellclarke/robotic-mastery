@@ -1,6 +1,8 @@
 "use client";
 import { filterVideos } from "../lib/videos";
 import AdeptBridge, { adeptContent } from "./AdeptBridge";
+import { labLinks } from "../lib/knowledge";
+import DeepCourse from "./DeepCourse";
 import VelocityPrimer from "./VelocityPrimer";
 import SourceStudyPack from "./SourceStudyPack";
 import { useEffect, useState } from "react";
@@ -124,6 +126,26 @@ export default function CourseLesson({
           </a>
         </p>
       )}
+      {[4, 5, 10, 14].includes(id) && (
+        <p>
+          <a
+            className="outline-button"
+            href={`/?view=spatial&lab=${({ 4: "linear", 5: "orthogonality", 10: "rotation", 14: "translation" } as Record<number, string>)[id]}`}
+          >
+            Manipulate the matrix in a dedicated 3D laboratory →
+          </a>
+        </p>
+      )}
+      {[11, 13, 33].includes(id) && (
+        <p>
+          <a
+            className="outline-button"
+            href={`/?view=spatial&lab=${({ 11: "euler-order", 13: "quaternion", 33: "slerp" } as Record<number, string>)[id]}`}
+          >
+            Explore orientations in the spatial laboratory →
+          </a>
+        </p>
+      )}
       <nav className="course-contents" aria-label="Lesson sections">
         {id === 7 && <a href="#modern-robotics-study">Video study guide</a>}
         <a href="#adept-analogy">Analogy</a>
@@ -139,6 +161,7 @@ export default function CourseLesson({
       ) : (
         <>
           <AdeptBridge id={id} />
+          <DeepCourse key={id} id={id} />
           <section id="worked-example" className="course-section">
             <span className="adept-letter">E · Example</span>
             <h3>A worked example</h3>
@@ -406,11 +429,19 @@ export default function CourseLesson({
           <>
             <p>{outline.experiment}</p>
             <p className="course-practice-note">
-              The dedicated interactive lab for this lesson is still planned.
-              The reading, worked examples and practice above are available now.
+              {labLinks(id).length
+                ? "Use the topic-specific experiments below alongside this lesson’s worked reasoning."
+                : "Use the worked example, independent practice and implementation exercise to reconstruct this relationship."}
             </p>
           </>
         )}
+        <div className="knowledge-links">
+          {labLinks(id).map((link) => (
+            <a key={link.href} href={link.href}>
+              {link.label}
+            </a>
+          ))}
+        </div>
       </div>
       <div className="outline-navigation">
         <button disabled={id === 1} onClick={() => onOpen(id - 1)}>

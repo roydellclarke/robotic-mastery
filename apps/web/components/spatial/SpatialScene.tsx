@@ -37,7 +37,7 @@ export const spatialColours = {
   joint: "#e4b425",
 };
 /** Local texture labels stay inside WebGL: no external font requests or DOM portals. */
-function SceneLabel({
+export function SceneLabel({
   position,
   text,
   colour,
@@ -130,7 +130,9 @@ export function CoordinateFrame({
   origin,
   basis,
   label,
+  scale = 1,
 }: {
+  scale?: number;
   origin: Vec3;
   basis: Mat3;
   label: string;
@@ -141,9 +143,9 @@ export function CoordinateFrame({
         <Arrow
           key={i}
           start={origin}
-          end={add3(origin, basis.map((row) => row[i]) as Vec3)}
+          end={add3(origin, basis.map((row) => row[i] * scale) as Vec3)}
           colour={[spatialColours.x, spatialColours.y, spatialColours.z][i]}
-          label={`${label === "World" ? "W" : label === "Local" ? "L" : "B"}.${["X", "Y", "Z"][i]}`}
+          label={`${label === "World" ? "W" : label === "Local" ? "L" : label === "Basis" || label === "Mapped" ? "B" : label}.${["X", "Y", "Z"][i]}`}
         />
       ))}
     </>
@@ -202,25 +204,78 @@ export function RigidBody({
     </group>
   );
 }
-function CameraPosition({ view }: { view: SpatialView["camera"] }) {
+const defaultCameraTarget: Vec3 = [1, 0.4, -0.5];
+function CameraPosition({
+  view,
+  target = defaultCameraTarget,
+  distanceScale = 1,
+}: {
+  view: SpatialView["camera"];
+  distanceScale?: number;
+  target?: Vec3;
+}) {
   const { camera, controls } = useThree();
   useEffect(() => {
-    const positions: Record<string, Vec3> = {
-      Isometric: [3.5, 3.2, 3.5],
-      Front: [1, 1, 5.5],
-      Top: [1, 5.8, -0.01],
-      Side: [6, 1, -0.5],
+    const offsets: Record<string, Vec3> = {
+      Isometric: [2.5, 2.8, 4],
+      Front: [0, 0, 6],
+      Top: [0, 6, 0.001],
+      Side: [6, 0, 0],
     };
-    camera.position.set(...positions[view]);
-    camera.lookAt(1, 0.4, -0.5);
-    (controls as unknown as { target?: THREE.Vector3 })?.target?.set(
-      1,
-      0.4,
-      -0.5,
+    camera.position.set(
+      ...add3(target, offsets[view].map((x) => x * distanceScale) as Vec3),
     );
+    camera.lookAt(...target);
+    (controls as unknown as { target?: THREE.Vector3 })?.target?.set(...target);
     camera.updateProjectionMatrix();
-  }, [camera, controls, view]);
+  }, [camera, controls, view, distanceScale, target[0], target[1], target[2]]);
   return null;
+}
+export function CameraRig({
+  view,
+  minDistance = 3,
+  target = defaultCameraTarget,
+  distanceScale = 1,
+}: {
+  view: Pick<SpatialView, "camera" | "projection">;
+  distanceScale?: number;
+  minDistance?: number;
+  target?: Vec3;
+}) {
+  return (
+    <>
+      {view.projection === "orthographic" ? (
+        <OrthographicCamera
+          makeDefault
+          position={[3.5, 3.2, 3.5]}
+          zoom={60 / distanceScale}
+          near={0.1}
+          far={100}
+        />
+      ) : (
+        <PerspectiveCamera
+          makeDefault
+          position={[3.5, 3.2, 3.5]}
+          fov={43}
+          near={0.1}
+          far={100}
+        />
+      )}
+      <OrbitControls
+        makeDefault
+        target={target}
+        minDistance={minDistance}
+        maxDistance={24}
+        enablePan
+        enableZoom
+      />
+      <CameraPosition
+        view={view.camera}
+        target={target}
+        distanceScale={distanceScale}
+      />
+    </>
+  );
 }
 const identity = [
   [1, 0, 0],
@@ -240,23 +295,7 @@ export default function SpatialScene({
   return (
     <Canvas dpr={[1, 2]}>
       <color attach="background" args={["#f3f7fb"]} />
-      {view.projection === "orthographic" ? (
-        <OrthographicCamera
-          makeDefault
-          position={[3.5, 3.2, 3.5]}
-          zoom={60}
-          near={0.1}
-          far={100}
-        />
-      ) : (
-        <PerspectiveCamera
-          makeDefault
-          position={[3.5, 3.2, 3.5]}
-          fov={43}
-          near={0.1}
-          far={100}
-        />
-      )}
+      <CameraRig view={view} />
       <ambientLight intensity={2} />
       <directionalLight position={[2, 7, 4]} intensity={2} />
       {view.axes && (
@@ -340,15 +379,6 @@ export default function SpatialScene({
           />
         )}
       </group>
-      <OrbitControls
-        makeDefault
-        target={[1, 0.4, -0.5]}
-        minDistance={3}
-        maxDistance={24}
-        enablePan
-        enableZoom
-      />
-      <CameraPosition view={view.camera} />
     </Canvas>
   );
 }

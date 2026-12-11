@@ -1,3 +1,4 @@
+import { conceptPrerequisites } from "./concept-dependencies";
 export const phases = [
   {
     name: "Mathematical foundations",
@@ -98,7 +99,6 @@ export const lessons = phases.flatMap((p, phase) =>
     phase,
     available: [9, 19].includes(n),
     lab: n === 9 ? "frames" : n === 19 ? "robot" : null,
-    prerequisites:
-      n === 1 ? [] : n === 19 ? [2, 5, 7, 14] : n === 14 ? [5, 9, 10] : [n - 1],
+    prerequisites: conceptPrerequisites[n] || [],
   })),
 );
