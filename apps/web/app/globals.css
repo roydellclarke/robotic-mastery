@@ -15,6 +15,7 @@ body {
   color: var(--ink);
   font-family: Arial, Helvetica, sans-serif;
   font-size: 13px;
+  letter-spacing: 0.02em;
 }
 button,
 input,
@@ -85,6 +86,12 @@ svg {
   flex-direction: column;
   padding: 28px 17px 0;
   z-index: 20;
+  height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.sidebar > :not(nav) {
+  flex-shrink: 0;
 }
 .brand {
   display: flex;
@@ -2891,7 +2898,8 @@ main {
   flex-shrink: 0;
 }
 .sidebar nav {
-  flex-shrink: 0;
+  flex: 0 0 auto;
+  overflow: visible;
 }
 @media (max-width: 1250px) {
   .video-grid {
@@ -3028,4 +3036,19 @@ main {
 .capstone-inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.capstone-inputs span{display:block;font-size:12px;margin:5px 0}@media(max-width:650px){.capstone-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .engineering-hud{height:auto}.engineering-academy .spatial-matrix .selected-column{background:#fff0ae;border-color:#d9aa31}
+.planning-academy .planning-live{font-size:12px;margin:3px 0;line-height:1.4;overflow-wrap:anywhere;min-height:34px}.planning-selects{display:flex;gap:8px;flex-wrap:wrap}.planning-selects>label{flex:1;min-width:70px}.planning-academy .planning-table{overflow:auto}.planning-table table{font-size:12px;width:100%}.planning-table td,.planning-table th{padding:5px}.planning-academy pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}.planning-academy .engineering-viewport svg{font-size:10px}.planning-academy .spatial-parameter{max-width:100%}.planning-academy .engineering-interaction{max-width:680px}.planning-academy .engineering-viewport{height:250px}
 .physical-unit>svg{height:auto;aspect-ratio:640/230}.physical-unit.controls-collapsed>svg{height:60vh;aspect-ratio:auto}@media(max-width:650px){.physical-unit>svg{height:auto;aspect-ratio:320/460}.physical-unit.controls-collapsed>svg{height:65vh}}
+
+/* Give compact interface text a little more breathing room. */
+small,
+figcaption,
+.nav-item,
+.lesson-list button,
+.professor-content h3 {
+  letter-spacing: 0.025em;
+}
+
+/* Preserve mathematical notation, diagram labels and code alignment. */
+:where(pre, code, .katex, svg) {
+  letter-spacing: normal;
+}

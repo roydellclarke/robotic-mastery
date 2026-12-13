@@ -34,9 +34,17 @@ npm run test:e2e
 .venv/bin/python -m pytest tests/test_api.py tests/test_course_references.py -q
 ```
 
+Browser checks start their own academy server and refuse to reuse an occupied port. Stop your development server first, or select a free port with `ACADEMY_E2E_PORT=3110 npm run test:e2e`.
+
 Production: `npm run build` then `npm --prefix apps/web start` on port 3100. Webpack is used because the local Turbopack/PostCSS worker was restricted. Dependencies are pinned by package-lock.json and requirements.lock.
 
 ## Explore
+
+- `/?view=planning`: standard/Craig-modified DH, independent space POE, planar 3R workspace and sampled 2R joint/Cartesian trajectory validation.
+- `/?view=pose`: six-axis full-pose IK, compatible orientation-error derivatives and geometric versus analytical Euler Jacobians.
+- `/?view=dynamics`: coupled uniform-rod Lagrange/Newton–Euler, inverse/forward dynamics and sampled model-based control.
+- `/?view=team`: selective ADK specialists with local authored support. Optional setup: `bash scripts/setup-agent-team.sh`; see [agent configuration](docs/AI_AGENT_SPECIFICATIONS.md). No provider is enabled by installation.
+- `/?view=path`: evidence-based repair/retrieval/prerequisite recommendations. Projects include saved evidence workspaces and reported review histories; neither feature awards mastery for reading.
 
 - Video library: http://127.0.0.1:3100/?view=videos . Contains 97 Modern Robotics videos, 13 chapter playlists and 7 supplemental robotics videos. Search/filter by chapter or source, play on demand, save bookmarks and open matching lessons. Historical Foxy tutorials are labelled.
 

@@ -11,9 +11,52 @@ import {
   evidenceQuestion,
   loadEngineeringBook,
   emptyEngineeringBook,
+  engineeringReview,
 } from "../lib/engineering-evidence";
 import { engineeringIds } from "../lib/engineering";
 describe("knowledge connections and evidence provenance", () => {
+  it("reviews latest current-edition evidence without erasing successes or crediting legacy checks", () => {
+    const book = emptyEngineeringBook();
+    const add = (passed: boolean, at: number, questionVersion?: 2) => {
+      book.attempts.push({
+        lab: "revolute",
+        dimension: "concept",
+        seed: 0,
+        answer: passed ? 0 : 1,
+        expected: 0,
+        passed,
+        at,
+        questionVersion,
+      });
+    };
+    add(true, 1);
+    expect(engineeringReview(book, "revolute")[0]).toMatchObject({
+      status: "Not yet checked",
+      legacyCases: 1,
+      verifiedCases: 0,
+    });
+    add(false, 3, 2);
+    add(true, 2, 2);
+    expect(engineeringReview(book, "revolute")[0]).toMatchObject({
+      status: "Needs reconstruction",
+      needsReview: true,
+      verifiedCases: 1,
+    });
+    expect(engineeringReview(book, "revolute")[1].status).toBe(
+      "Not yet checked",
+    );
+    expect(engineeringReview(book, "prismatic")[0].status).toBe(
+      "Not yet checked",
+    );
+    add(true, 4, 2);
+    expect(engineeringReview(book, "revolute")[0]).toMatchObject({
+      status: "Latest case verified",
+      needsReview: false,
+      verifiedCases: 2,
+      legacyCases: 1,
+    });
+    expect(book.attempts).toHaveLength(4);
+  });
   it("connects all fifty lessons in an acyclic graph with meaningful edge reasons", () => {
     const visited = new Set<number>(),
       active = new Set<number>();

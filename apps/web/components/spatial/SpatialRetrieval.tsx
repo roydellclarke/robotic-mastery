@@ -19,6 +19,9 @@ export default function SpatialRetrieval() {
     [feedback, setFeedback] = useState(""),
     [submitted, setSubmitted] = useState(false);
   useEffect(() => {
+    const concept = new URLSearchParams(window.location.search).get("concept");
+    const requested = retrievalIds.find((id) => id === concept);
+    if (requested) setLab(requested);
     setBook(loadRetrieval(localStorage.getItem(retrievalKey)));
     setNow(Date.now());
     setReady(true);

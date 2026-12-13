@@ -105,6 +105,33 @@ export const knowledgeEdges = lessons.flatMap((l) =>
 );
 export function labLinks(id: number) {
   const links: { label: string; href: string }[] = [];
+  if ([20, 25, 28, 29].includes(id))
+    links.push({
+      label: "Full six-axis pose IK and analytical Jacobians",
+      href: "/?view=pose",
+    });
+  if (id >= 36 && id <= 45)
+    links.push({
+      label: "Coupled Lagrange / Newton–Euler and control laboratory",
+      href: "/?view=dynamics",
+    });
+  const planning: Record<number, string> = {
+    16: "workspace",
+    17: "dh",
+    18: "dh",
+    20: "poe",
+    22: "workspace",
+    30: "trajectory",
+    31: "trajectory",
+    32: "trajectory",
+    34: "trajectory",
+    35: "trajectory",
+  };
+  if (planning[id])
+    links.push({
+      label: "Dedicated kinematic modelling / planning laboratory",
+      href: `/?view=planning&lab=${planning[id]}`,
+    });
   if (id >= 30 && id <= 45)
     links.push({
       label: "Live trajectory / dynamics / control experiment",

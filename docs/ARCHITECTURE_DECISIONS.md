@@ -21,3 +21,9 @@ Use declared local joint axes/types and fixed post-joint offsets. Pure TypeScrip
 
 ## ADR 016 — Guarded scene professor inside the existing web monolith
 Add a Next.js server route rather than requiring the optional Python service to use scene questions. Keep the provider base/model/key server-only, disabled until configured, and support the learner-selected Kimi chat-completions protocol. Recompute model results from validated scene parameters before forwarding context. The model receives state rather than pixels; only an existing learner-clicked demonstration is accepted as an action. No arbitrary code or automatic mastery is allowed. This adapter preserves a typed boundary for later ADK/LiteLLM integration without claiming the original nine agents are already deployed.
+
+## ADR 017 — Independent modelling and task-compatible solvers
+DH and space POE use different evaluation procedures over declared models. Six-axis pose IK uses the SO(3) log's finite-error derivative, not an uncorrected Euler difference. Task position/orientation tolerances stay separate from the declared orientation length scale. Coupled two-rod RNE propagates forces independently of the Lagrange mass matrix; agreement and energy identities are tested. Sampled collision checks remain explicitly discrete.
+
+## ADR 018 — Optional bounded ADK team and reported human review
+Use a separate locked optional Python environment and lazy framework imports; preserve the core API. One custom deterministic orchestrator selects a specialist with optional QA rather than invoking all nine roles. No execution/grade tools are exposed. Live provider verification remains pending. Project review reports carry evidence revisions, identity/source labels and delayed/essential gates; they are not secure attestations or automatic learner mastery. API backup integration is explicitly deferred by the learner's privacy choice.

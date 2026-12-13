@@ -34,6 +34,40 @@ export const emptyEngineeringBook = (): EngineeringBook => ({
   notes: {},
   drafts: {},
 });
+/** Current checks are separate from retained first-edition evidence. */
+export function engineeringReview(book: EngineeringBook, lab: string) {
+  const dimensions: Dimension[] = [
+    "concept",
+    "spatial",
+    "derivation",
+    "numeric",
+    "diagnosis",
+    "transfer",
+  ];
+  return dimensions.map((dimension) => {
+    const history = book.attempts.filter(
+      (a) => a.lab === lab && a.dimension === dimension,
+    );
+    const current = history.filter((a) => a.questionVersion === 2);
+    // Timestamp order also handles imported histories that are not append ordered.
+    const latest = current.reduce<EngineeringAttempt | undefined>(
+      (last, a) => (!last || a.at >= last.at ? a : last),
+      undefined,
+    );
+    return {
+      dimension,
+      status: !latest
+        ? "Not yet checked"
+        : latest.passed
+          ? "Latest case verified"
+          : "Needs reconstruction",
+      needsReview: !!latest && !latest.passed,
+      verifiedCases: current.filter((a) => a.passed).length,
+      legacyCases: history.length - current.length,
+      latest,
+    };
+  });
+}
 export function engineeringTask(lab: string, seed: number) {
   const model = labMechanism(lab),
     q = [...mechanisms[model].home];

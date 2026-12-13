@@ -13,6 +13,18 @@ import { experimentGuidance } from "../lib/experiment-guides";
 import KnowledgeExplorer from "../components/KnowledgeExplorer";
 import { loadKnowledge, knowledgeKey, labLinks } from "../lib/knowledge";
 import EngineeringAcademy from "../components/engineering/EngineeringAcademy";
+import PlanningAcademy from "../components/planning/PlanningAcademy";
+import { loadPlanning, planningKey } from "../lib/planning-evidence";
+import CoupledDynamics from "../components/CoupledDynamics";
+import { loadDynamics, dynamicsKey } from "../lib/dynamics-evidence";
+import LearningTeam from "../components/LearningTeam";
+import AdaptivePath from "../components/AdaptivePath";
+import PoseIKAcademy from "../components/planning/PoseIKAcademy";
+import { loadPoseBook, poseEvidenceKey } from "../lib/pose-evidence";
+import {
+  loadProjectPortfolio,
+  projectPortfolioKey,
+} from "../lib/project-portfolio";
 import {
   loadEngineeringBook,
   engineeringEvidenceKey,
@@ -100,6 +112,10 @@ const nav = [
   ["Laboratories", FlaskConical],
   ["Spatial laboratories", Compass],
   ["Mechanisms & Jacobians", Box],
+  ["Kinematics & planning", Compass],
+  ["Six-axis pose IK", Target],
+  ["Dynamics & control", Box],
+  ["Learning team", Sparkles],
   ["Insights & connections", Lightbulb],
   ["Python exercises", Code2],
   ["Assessments", ClipboardCheck],
@@ -175,7 +191,7 @@ export default function Home() {
     setLoaded(true);
   }, []);
   useEffect(() => {
-    if (loaded)
+    if (loaded && evidence.length > 0)
       try {
         localStorage.setItem("academy-evidence-v1", JSON.stringify(evidence));
       } catch {
@@ -223,6 +239,26 @@ export default function Home() {
   }
   useEffect(() => {
     const search = new URLSearchParams(window.location.search);
+    if (search.get("view") === "path") {
+      setPage("Learning pathway");
+      return;
+    }
+    if (search.get("view") === "pose") {
+      setPage("Six-axis pose IK");
+      return;
+    }
+    if (search.get("view") === "team") {
+      setPage("Learning team");
+      return;
+    }
+    if (search.get("view") === "dynamics") {
+      setPage("Dynamics & control");
+      return;
+    }
+    if (search.get("view") === "planning") {
+      setPage("Kinematics & planning");
+      return;
+    }
     if (search.get("view") === "knowledge") {
       setPage("Insights & connections");
       return;
@@ -339,6 +375,12 @@ export default function Home() {
               engineering: loadEngineeringBook(
                 localStorage.getItem(engineeringEvidenceKey),
               ),
+              planning: loadPlanning(localStorage.getItem(planningKey)),
+              coupledDynamics: loadDynamics(localStorage.getItem(dynamicsKey)),
+              poseIK: loadPoseBook(localStorage.getItem(poseEvidenceKey)),
+              projects: loadProjectPortfolio(
+                localStorage.getItem(projectPortfolioKey),
+              ),
               spatialRetrieval: loadRetrieval(
                 localStorage.getItem(retrievalKey),
               ),
@@ -392,6 +434,7 @@ export default function Home() {
           onClick={(e) => {
             e.preventDefault();
             setPage("Overview");
+            setMobile(false);
           }}
         >
           <div className="brand-symbol">
@@ -406,6 +449,7 @@ export default function Home() {
           {nav.map(([name, Icon]) => (
             <button
               key={name}
+              aria-current={page === name ? "page" : undefined}
               className={`nav-item ${page === name ? "active" : ""}`}
               onClick={() => {
                 if (name === "Laboratories") openLesson(19, "lab");
@@ -426,12 +470,6 @@ export default function Home() {
           <div className="small-icon">
             <GraduationCap size={21} />
           </div>
-          <strong>Understanding is the goal.</strong>
-          <p>
-            Build intuition. Test ideas.
-            <br />
-            Prove it to yourself.
-          </p>
           <div className="progress-line">
             <i style={{ width: `${Math.min(100, evidence.length * 5)}%` }} />
           </div>
@@ -439,7 +477,11 @@ export default function Home() {
         </div>
         <button
           className={`nav-item settings ${page === "Settings" ? "active" : ""}`}
-          onClick={() => setPage("Settings")}
+          aria-current={page === "Settings" ? "page" : undefined}
+          onClick={() => {
+            setPage("Settings");
+            setMobile(false);
+          }}
         >
           <Settings size={18} />
           Settings
@@ -458,6 +500,7 @@ export default function Home() {
           <button
             className="icon-button mobile-menu"
             aria-label="Toggle navigation"
+            aria-expanded={mobile}
             onClick={() => setMobile(!mobile)}
           >
             <Menu size={20} />
@@ -492,7 +535,7 @@ export default function Home() {
             </div>
             <button
               className="outline-button"
-              onClick={() => setPage("Curriculum")}
+              onClick={() => setPage("Learning pathway")}
             >
               <BookOpen size={16} />
               Learning path
@@ -1290,8 +1333,18 @@ export default function Home() {
             </>
           ) : (
             <section className="other-view">
-              {page === "Insights & connections" ? (
+              {page === "Learning pathway" ? (
+                <AdaptivePath />
+              ) : page === "Insights & connections" ? (
                 <KnowledgeExplorer />
+              ) : page === "Six-axis pose IK" ? (
+                <PoseIKAcademy />
+              ) : page === "Learning team" ? (
+                <LearningTeam initialLesson={lesson} robot={state} />
+              ) : page === "Dynamics & control" ? (
+                <CoupledDynamics />
+              ) : page === "Kinematics & planning" ? (
+                <PlanningAcademy />
               ) : page === "Mechanisms & Jacobians" ? (
                 <EngineeringAcademy />
               ) : page === "Spatial laboratories" ? (
@@ -1441,9 +1494,9 @@ export default function Home() {
                       </h2>
                       <p>
                         {evidence.length} prediction experiments recorded.
-                        Conceptual understanding, derivation, coding,
-                        troubleshooting, and delayed retention remain not
-                        assessed.
+                        Inspect recorded practice, independent implementation,
+                        review reports and due retrieval separately below. No
+                        overall mastery is inferred from these records.
                       </p>
                     </div>
                     <button className="outline-button" onClick={exportProgress}>

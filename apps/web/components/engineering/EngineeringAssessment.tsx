@@ -5,6 +5,7 @@ import {
   loadEngineeringBook,
   engineeringEvidenceKey,
   evidenceQuestionV2,
+  engineeringReview,
   type Dimension,
 } from "../../lib/engineering-evidence";
 import { engineeringLessons } from "../../lib/engineering-lessons";
@@ -16,7 +17,13 @@ const dimensions: Dimension[] = [
   "diagnosis",
   "transfer",
 ];
-export default function EngineeringAssessment({ lab }: { lab: string }) {
+export default function EngineeringAssessment({
+  lab,
+  onExperiment,
+}: {
+  lab: string;
+  onExperiment: () => void;
+}) {
   const [book, setBook] = useState(emptyEngineeringBook),
     [ready, setReady] = useState(false),
     [dimension, setDimension] = useState<Dimension>("concept"),
@@ -58,9 +65,55 @@ export default function EngineeringAssessment({ lab }: { lab: string }) {
         proof. Reading and slider movement earn no mastery. Complete each
         dimension independently.
       </p>
+      <section aria-label="Evidence review">
+        <h4>What needs work next?</h4>
+        <p>
+          Each status uses your latest current-edition check in that dimension.
+          Earlier successes stay in your history when a later case needs work. A
+          verified case does not establish retention or complete mastery.
+        </p>
+        <ul>
+          {engineeringReview(book, lab).map((review) => (
+            <li key={review.dimension}>
+              <strong>
+                {review.dimension}: {review.status}
+              </strong>
+              {` · ${review.verifiedCases} current-edition verified cases`}
+              {review.legacyCases > 0 &&
+                ` · ${review.legacyCases} first-edition records retained`}
+              <button
+                onClick={() => {
+                  setDimension(review.dimension);
+                  setAnswer("");
+                  setFeedback("");
+                  setSubmitted(false);
+                  document.getElementById("engineering-response")?.focus();
+                }}
+              >
+                {review.needsReview ? "Retry" : "Practice"} {review.dimension}
+              </button>
+            </li>
+          ))}
+        </ul>
+        {engineeringReview(book, lab).some((r) => r.needsReview) && (
+          <div>
+            <h4>Reconstruct before retrying</h4>
+            <p>{engineeringLessons[lab].repair}</p>
+            <button onClick={onExperiment}>Revisit this experiment</button>
+            <a href={`/?lesson=${engineeringLessons[lab].course}`}>
+              Review the related lesson
+            </a>
+            <p>
+              Return to evidence and retry the dimension that needs work.
+              Revisiting teaching does not clear a failed check.
+            </p>
+          </div>
+        )}
+      </section>
       <label>
         Evidence dimension
         <select
+          id="engineering-response"
           aria-label="Evidence dimension"
           value={dimension}
           onChange={(e) => setDimension(e.target.value as Dimension)}

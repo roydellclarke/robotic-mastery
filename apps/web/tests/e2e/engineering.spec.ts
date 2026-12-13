@@ -12,6 +12,67 @@ const labs = [
   "second-order",
   ...Array.from({ length: 12 }, (_, i) => `j${i + 1}`),
 ];
+test("failed dimensions offer targeted reconstruction and survive reload until a successful retry", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 667 });
+  await page.goto("/?view=engineering&lab=revolute");
+  const area = page.getByRole("region", {
+    name: "Joint calculus and Jacobian laboratories",
+  });
+  const evidence = area.getByRole("button", {
+    name: "Mastery evidence",
+    exact: true,
+  });
+  await evidence.click();
+  const review = area.getByRole("region", { name: "Evidence review" });
+  await expect(
+    review.getByText("concept: Not yet checked", { exact: true }),
+  ).toBeVisible();
+  await area
+    .getByLabel("Scaling every vertex with the angle", { exact: true })
+    .check();
+  await area
+    .getByRole("button", { name: "Check independent response" })
+    .click();
+  await expect(
+    review.getByText("concept: Needs reconstruction", { exact: true }),
+  ).toBeVisible();
+  await review.getByRole("button", { name: "Revisit this experiment" }).click();
+  await expect(area.getByTestId("engineering-position")).toBeVisible();
+  await evidence.click();
+  await expect(
+    review.getByText("concept: Needs reconstruction", { exact: true }),
+  ).toBeVisible();
+  await page.reload();
+  await evidence.click();
+  await review
+    .getByRole("button", { name: "Retry concept", exact: true })
+    .click();
+  await area.getByLabel("Changing a revolute angle", { exact: true }).check();
+  await area
+    .getByRole("button", { name: "Check independent response" })
+    .click();
+  await expect(
+    review.getByText("concept: Latest case verified", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    review.getByText("spatial: Not yet checked", { exact: true }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => {
+      const book = JSON.parse(
+        localStorage.getItem("academy-engineering-evidence-v1")!,
+      );
+      return book.attempts.map((a: { passed: boolean }) => a.passed);
+    }),
+  ).toEqual([false, true]);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+});
 test("all mechanisms calculus and J1–J12 have distinct teaching and rendered deterministic experiments", async ({
   page,
 }) => {

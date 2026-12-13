@@ -88,3 +88,48 @@ async def code_execute(payload:CodeRequest,request:Request):
         return await task
     finally:
         cancel.set()
+
+# Optional specialist orchestration. Imports no ADK or provider SDK at startup.
+from .agent_team import AgentRequest
+
+@app.middleware('http')
+async def bound_agent_requests(request:Request,call_next):
+    if request.url.path == '/api/agents' and request.method == 'POST':
+        from starlette.responses import JSONResponse
+        if request.headers.get('content-type','').split(';')[0] != 'application/json':
+            return JSONResponse({'error':'JSON required'},status_code=415)
+        if request.headers.get('origin') != 'http://127.0.0.1:8100':
+            return JSONResponse({'error':'Use the academy same-origin proxy'},status_code=403)
+        data=bytearray()
+        async for chunk in request.stream():
+            data.extend(chunk)
+            if len(data)>20000:
+                return JSONResponse({'error':'Question too large'},status_code=413)
+        request._body=bytes(data)
+    return await call_next(request)
+
+@app.get('/api/agents')
+def agents_status():
+    from .agent_team import status
+    return status()
+
+@app.post('/api/agents')
+async def agents_answer(payload:AgentRequest,request:Request):
+    from .agent_team import answer,AgentUnavailableError
+    try:
+        task=asyncio.create_task(answer(payload))
+        try:
+            while not task.done():
+                await asyncio.wait({task},timeout=0.1)
+                if await request.is_disconnected():
+                    task.cancel()
+                    await task
+            return await task
+        finally:
+            if not task.done():
+                task.cancel()
+    except AgentUnavailableError as error:
+        raise HTTPException(status_code=503,detail=str(error)) from None
+    except Exception:
+        # Never return provider exception strings, prompt contents or credentials.
+        raise HTTPException(status_code=502,detail='Specialist request failed or timed out. Your work is unchanged; use local lesson support or retry.') from None

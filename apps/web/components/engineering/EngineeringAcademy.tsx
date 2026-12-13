@@ -1042,7 +1042,10 @@ export default function EngineeringAcademy() {
       {stage === "Mastery evidence" && (
         <>
           {lab === "j12" && <JacobianCapstone />}
-          <EngineeringAssessment lab={lab} />
+          <EngineeringAssessment
+            lab={lab}
+            onExperiment={() => setStage("Experiment")}
+          />
         </>
       )}
     </section>
