@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+source_path=${BASH_SOURCE[0]}
+while [[ -L "$source_path" ]]; do
+  link_dir=$(cd -P "$(dirname "$source_path")" && pwd)
+  source_path=$(readlink "$source_path")
+  [[ "$source_path" = /* ]] || source_path="$link_dir/$source_path"
+done
+repo_root=$(cd -P "$(dirname "$source_path")" && pwd)
+
+if [[ "${1:-}" == "--install-global" ]]; then
+  if (( $# != 1 )); then
+    printf 'Usage: %s [PORT | --install-global]\n' "${0##*/}" >&2
+    exit 2
+  fi
+  mkdir -p "$HOME/.local/bin"
+  ln -sfn "$repo_root/start-academy" "$HOME/.local/bin/start-academy"
+  printf 'Installed %s\n' "$HOME/.local/bin/start-academy"
+  if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
+    printf 'Add this directory to PATH to run start-academy from anywhere: %s\n' "$HOME/.local/bin"
+  fi
+  exit 0
+fi
+
+if (( $# > 1 )); then
+  printf 'Usage: %s [PORT | --install-global]\n' "${0##*/}" >&2
+  exit 2
+fi
+
+port=${1:-3100}
+if [[ ! "$port" =~ ^[0-9]+$ ]] || (( ${#port} > 5 )) || (( 10#$port < 1024 || 10#$port > 65535 )); then
+  printf 'PORT must be an integer from 1024 to 65535.\n' >&2
+  exit 2
+fi
+
+if ! command -v npm >/dev/null 2>&1; then
+  printf 'npm is required. Install Node.js 22 or newer.\n' >&2
+  exit 1
+fi
+if [[ ! -d "$repo_root/apps/web/node_modules" ]]; then
+  printf 'Dependencies are missing. Run %s/bootstrap.sh first.\n' "$repo_root" >&2
+  exit 1
+fi
+
+printf 'Starting Robotics Mastery Academy at http://127.0.0.1:%s\n' "$port"
+cd "$repo_root"
+exec npm --prefix apps/web run dev -- --port "$port"

@@ -8,10 +8,10 @@ Requires Node.js 22+ (tested with 25.6) and npm. The optional API uses Python 3.
 
 ```bash
 ./bootstrap.sh
-npm run dev
+./start-academy
 ```
 
-Open **http://127.0.0.1:3100**. To install only the web app: `npm ci --prefix apps/web` then `npm run dev`. No environment variables or AI keys required. Network access is needed during dependency/browser installation, not normal lab use.
+Open **http://127.0.0.1:3100**. Pass a different port with `./start-academy 3110` and open that port instead. The script works from any directory when called by its full path. To install the `start-academy` command for your terminal, run `./start-academy --install-global` from the repository root and ensure `~/.local/bin` is on your `PATH` (for zsh, add `export PATH="$HOME/.local/bin:$PATH"` to `~/.zshrc`). Stop the server with Ctrl+C. To install only the web app: `npm ci --prefix apps/web` then `npm run dev`. No environment variables or AI keys required. Network access is needed during dependency/browser installation, not normal lab use.
 
 Optional API (from repository root):
 
